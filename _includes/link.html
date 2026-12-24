@@ -1,1 +1,2 @@
-{%- if include.p.open -%}{{ include.p.open }}{%- elsif include.p.arxiv -%}https://arxiv.org/abs/{{ include.p.arxiv }}{%- elsif include.p.pdf -%}{{ include.p.pdf }}{%- else -%}https://doi.org/{{ include.p.doi }}{%- endif -%}
+{%- comment %} Where the name of a paper leads: to its own page here if it has one, or else to the freely available version. {% endcomment -%}
+{%- if include.p.line -%}/publications/{{ include.p.id }}/{%- elsif include.p.open -%}{{ include.p.open }}{%- elsif include.p.arxiv -%}https://arxiv.org/abs/{{ include.p.arxiv }}{%- elsif include.p.pdf -%}{{ include.p.pdf }}{%- else -%}https://doi.org/{{ include.p.doi }}{%- endif -%}

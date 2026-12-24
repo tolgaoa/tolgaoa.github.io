@@ -161,7 +161,7 @@
   };
   const small = t => !t ? [] : (W < 700 ? t.split(/, (?!D\.C)/) : [t]).map(text => ({ text }));                         // the lines under a name, shorter ones on narrow screens
   let words = [];                                      // boxes of the text next to the cloud
-  const readWords = view => { const f = canvas.getBoundingClientRect(); words = [...$$('h1,.lead,.who,.key,.say,img', view), ...$$('.notes>*')].filter(e => getComputedStyle(e).visibility !== 'hidden').map(e => { const r = e.getBoundingClientRect(); return { x: (r.left - f.left) / Z, y: (r.top - f.top) / Z, w: r.width / Z, h: r.height / Z + (e.localName === 'h1' ? 6 : 0) }; }).filter(r => r.w && r.y < H && r.y + r.h > 10); };
+  const readWords = view => { const f = canvas.getBoundingClientRect(); words = [...$$('h1,.lead,.who,.key,.say,.now,.reach,.of,.by,img', view), ...$$('.notes>*')].filter(e => getComputedStyle(e).visibility !== 'hidden').map(e => { const r = e.getBoundingClientRect(); return { x: (r.left - f.left) / Z, y: (r.top - f.top) / Z, w: r.width / Z, h: r.height / Z + (e.localName === 'h1' ? 6 : 0) }; }).filter(r => r.w && r.y < H && r.y + r.h > 10); };
 
   // A cloud region on the map is a small cloud. It is wider when agents are in it: its width for none, one, two and three, and where they sit.
   const CLOUD = 24, ROOM = [CLOUD, 33, 43, 49], SEATS = [[], [[-1, .6]], [[-9.8, 3.6], [9.4, 3.1]], [[-2.7, -4.2], [-14.2, 6.9], [12.5, 5.8]]];
@@ -349,10 +349,36 @@
   };
   const HOMEWARD = [-24, 54], LIKE = { Oregon: 1, Seattle: 1, 'Los Angeles': 1, Denver: 3, Chicago: 2, Atlanta: 1, 'N. Virginia': 5, 'New York': 0, Toronto: 6, Montreal: 0, London: 1, Berlin: 0, Frankfurt: 5, Seoul: 1, Tokyo: 0, Perth: 1, Sydney: 0 };
 
+  // Projects. Two sketches in one large cloud, see projects.js. They take turns, and the two names below the cloud choose one.
+  layers.projects = view => {
+    const air = Site.projects(c, agents), cases = $$('.duo button[data-case]'), texts = $$('[data-for]', view), status = $$('.duo [role=status]')[0], names1 = cases.map(e => e.dataset.case), HOLD = { weavian: 20.5, cosmic: 21.5 }; let key = '', rest = 0, held = false, ready = false;
+    const show2 = () => { if (!ready) return; if (Site.still()) { air.rest(); refresh(); } else stirUp(); }, listen = [], hear = (el, type, f) => { el.addEventListener(type, f); listen.push(() => el.removeEventListener(type, f)); };
+    const report = () => { const k = key; if (Site.still()) status.textContent = air.report(); else setTimeout(() => { if (k === key && status.isConnected) status.textContent = air.report(); }, 1600); };
+    const enter = (to, long) => { key = to; rest = long ? -12 : 0; cases.forEach(e => { if (e.dataset.case === key) e.setAttribute('aria-current', 'true'); else e.removeAttribute('aria-current'); }); texts.forEach(e => e.classList.toggle('on', e.dataset.for === key)); air.set(key); show2(); };
+    const chosen = () => { const to = location.hash.slice(1); return names1.includes(to) ? to : ''; };
+    cases.forEach(e => hear(e, 'click', () => { enter(e.dataset.case, true); report(); })); $$('[data-do]', view).forEach(e => hear(e, 'click', () => { rest = Math.min(rest, 8); air.press(e.dataset.do); show2(); report(); })); hear(window, 'hashchange', () => { if (chosen()) enter(chosen(), true); });
+    const box = cases[0].closest('ol'); hear(box, 'pointerenter', e => { held = e.pointerType !== 'touch'; }); hear(box, 'pointerleave', () => { held = false; }); enter(chosen() || names1[0], !!chosen());
+    return {
+      air, names: () => [], state: () => air.state(), point: (x, y) => x !== null && air.over(x, y), put: (x, y) => { if (!air.hit(x, y)) return; rest = Math.min(rest, 8); show2(); },
+      settle: () => { ready = true; const had = agents.every(a => a.path !== undefined); air.size(place(), W < 700); if (!had || Site.still()) air.seat(); if (Site.still()) air.rest(); },
+      tick: dt => { air.tick(dt, away); return true; }, each: dt => { if (!held && !away && !air.quiet && (rest += dt) > HOLD[key]) enter(names1[(names1.indexOf(key) + 1) % names1.length]); },
+      end: () => { listen.forEach(f => f()); agents.forEach(a => { a.path = undefined; }); }
+    };
+  };
+
+  // The page of a paper. Its animation is in the large cloud, see papers.js.
+  layers.paper = view => {
+    const air = Site.papers.sheet(c, agents, view.dataset.film);
+    return {
+      air, names: () => [], state: () => air.state(), tick: dt => { air.tick(dt, away); return true; }, end: () => { agents.forEach(a => { a.path = undefined; }); },
+      settle: () => { const had = agents.every(a => a.path !== undefined); air.size(place(), W < 700); if (!had || Site.still()) air.seat(); if (Site.still()) air.rest(); }
+    };
+  };
+
   // Papers and Service. Every entry of the list is a dot in the large cloud.
   // Papers: the title of the paper under the pointer comes up in the cloud, and the agents show one after the other. Small clouds have no room for a title, so it is below the cloud there.
   // A click on a paper with an animation (see papers.js) opens a note next to the cloud, or below it on narrow screens, and a line ties it to the dot. Service: they light up one year after the other.
-  const card = document.createElement('a'); card.className = 'card'; card.tabIndex = -1; stage.append(card);
+  const card = document.createElement('a'); card.className = 'card'; card.href = '/publications/'; card.tabIndex = -1; stage.append(card);
   const wide1 = matchMedia('(min-width:1180px)');                              // the text is next to the cloud, as in site.css
   layers.papers = layers.service = layers.empty = view => {
     const fetch = view.dataset.fetch !== undefined, years = $$('[data-year]'), groups = fetch ? years.map(e => ({ text: e.dataset.year })).reverse() : (view.dataset.groups || '').split(',').filter(Boolean).map(q => { const [text, short] = q.split(':'); return { text, short: short || text }; });
@@ -526,7 +552,7 @@
   // In the meantime the agents fetch the small cloud of the open tab, carry it to the new tab and come back.
   const strip = document.querySelector('.strip'), skies = [0, 1].map(() => { const e = document.createElement('canvas'); e.className = 'sky'; e.setAttribute('aria-hidden', 'true'); return e; }), [g, k] = skies.map(e => e.getContext('2d'));      // two canvases over the page, g for the large cloud and k for the agents
   const crew = (() => {
-    let raf = 0, last = 0, team = null, full = null, phase = '', from = null, to = null, clock = 0, time = 0, ready = false, turn = 0, old = null, shift = null, since = 0, veiled = [];
+    let raf = 0, last = 0, team = null, full = null, phase = '', from = null, to = null, clock = 0, time = 0, ready = false, turn = 0, home = false, old = null, shift = null, since = 0, veiled = [];
     const LONG = .64, LOW = [[-17, 4], [0, 15], [17, 4]], HIGH = [[0, -17], [-17, 9], [17, 9]], small = () => innerWidth < 700;                // on phones the tabs are too close to the edge for an agent above the cloud
     const middle = e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width * .9, line: 1.6 }; };
     const round = (p, i, w = 0) => { const [x, y] = (small() ? LOW : HIGH)[i], q = Math.cos(w), r = Math.sin(w); return { x: p.x + x * q - y * r, y: p.y + x * r + y * q }; };
@@ -586,6 +612,7 @@
         team.forEach((a, i) => { const e = ease(clip((clock - i * .02) / time)), p = round(q, i); a.x = a.x0 + (p.x - a.x0) * e; a.y = a.y0 + (p.y - a.y0) * e; a.r = a.r0 + (1 - a.r0) * e; }); if (clock > time + .02) { phase = 'carry'; clock = 0; from.classList.remove('full'); const p = middle(from), r = middle(to); time = .13 + Math.hypot(p.x - r.x, p.y - r.y) / 5200; }
       } else if (phase === 'carry') { const p = middle(from), q = middle(to), e = soft(clip(clock / time)); swell = 1.5; full = { x: p.x + (q.x - p.x) * e, y: p.y + (q.y - p.y) * e, w: p.w }; team.forEach((a, i) => { Object.assign(a, round(full, i)); a.r = 1; }); if (clock >= time) { phase = 'wait'; turn = 0; strip.classList.remove('carried'); } }
       if (phase === 'wait') { const q = middle(to); full = q; swell = 1.5; if (ready) { phase = 'go'; clock = 0; team.forEach((a, i) => { a.x0 = a.x; a.y0 = a.y; a.r0 = a.r || 1; agents[i].wx = agents[i].wy = undefined; }); } else { turn += dt * 5; team.forEach((a, i) => { Object.assign(a, round(q, i, small() ? 0 : turn)); a.r = 1; }); } }
+      if (phase === 'stay' && ready) { phase = 'go'; clock = 0; team.forEach((a, i) => { a.x0 = a.x; a.y0 = a.y; a.r0 = a.r || 1; agents[i].wx = agents[i].wy = undefined; }); }
       if (phase === 'go') {
         let done = !shift; const f = canvas.getBoundingClientRect(), q = middle(to); full = q; swell = 1 + .5 * (1 - clip(clock / .4));
         team.forEach((a, i) => { const g = agents[i], q1 = at(g), d = Math.hypot(q1.x - a.x0, q1.y - a.y0), t = clip((clock - i * .06) / (.36 + Math.min(.36, d / 2900))), e = ease(t), bow = Math.sin(Math.PI * e) * Math.min(80, d * .13) * (i - 1); if (t < 1) done = false; a.x = a.x0 + (q1.x - a.x0) * e + bow * (q1.y - a.y0) / (d || 1); a.y = a.y0 + (q1.y - a.y0) * e - bow * (q1.x - a.x0) / (d || 1); a.r = a.r0 + (q1.r - a.r0) * e; if (t > .1 && t < 1 && !layer.air) trace(g, (a.x - f.left) / Z, (a.y - f.top) / Z); });
@@ -593,7 +620,7 @@
       }
       // On the way over the page every agent leaves a few dots behind.
       team.forEach((a, i) => { a.tail = (phase === 'come' || phase === 'carry' ? [[a.x, a.y], ...(a.tail || [])] : a.tail || []).slice(0, phase === 'come' || phase === 'carry' ? 9 : -1); a.tail.forEach(([x, y], j) => { if (!j) return; k.globalAlpha = .34 * (1 - j / 9); k.fillStyle = agents[i].ink; k.beginPath(); k.arc(x, y, 5.6 * (a.r || 1) * (1 - j / 11), 0, 7); k.fill(); }); k.globalAlpha = 1; });
-      if (phase !== 'go' || swell > 1) { icon(k, full.x, full.y, full.w * swell); k.fillStyle = WHITE; k.fill(); }
+      if (!home && (phase !== 'go' || swell > 1)) { icon(k, full.x, full.y, full.w * swell); k.fillStyle = WHITE; k.fill(); }
       team.forEach((a, i) => { k.fillStyle = agents[i].ink; k.beginPath(); k.arc(a.x, a.y, 5.6 * (a.r || 1), 0, 7); k.fill(); });
     };
     const end = () => { cancelAnimationFrame(raf); raf = 0; unveil(); if (from) from.classList.remove('full'); team = full = old = shift = null; phase = ''; strip.classList.remove('carried'); skies.forEach(e => e.remove()); away = false; show1(true); try { draw(.001); } catch (e) { /* the loop reports it */ } stirUp(); };      // drawn in the same moment, so that the agents do not blink
@@ -603,12 +630,12 @@
       // From one tab to another. If the agents are already on their way they turn to the new tab.
       carry(a, z) {
         ready = false; const first = !team, still = from; if (first) { team = spots(); old = grind(); since = 0; } else if (!old) { old = shift ? halfway(Math.min(1, since / LONG)) : grind(); since = 0; } shift = null; if (still) still.classList.remove('full'); away = true; show1(false);
-        if (a && z && a !== z) { from = a; to = z; from.classList.add('full'); strip.classList.add('carried'); legs(); } else { to = z || a; phase = 'wait'; strip.classList.remove('carried'); }
+        home = first && !!a && a === z; if (a && z && a !== z) { from = a; to = z; from.classList.add('full'); strip.classList.add('carried'); legs(); } else { to = z || a; phase = home ? 'stay' : 'wait'; strip.classList.remove('carried'); }
         start();
       },
       // The new page is there.
       spread() { ready = true; if (team) next1(); else { away = false; show1(true); stirUp(); } },
-      begin(icon1) { team = [0, 1, 2].map(i => ({ ...round(middle(icon1), i), r: 1 })); to = icon1; phase = 'wait'; ready = true; away = true; old = null; show1(false); next1(); start(); }, end
+      begin(icon1) { home = false; team = [0, 1, 2].map(i => ({ ...round(middle(icon1), i), r: 1 })); to = icon1; phase = 'wait'; ready = true; away = true; old = null; show1(false); next1(); start(); }, end
     };
   })();
 

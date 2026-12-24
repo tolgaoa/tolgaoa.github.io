@@ -1,8 +1,11 @@
-{%- comment %} The papers of a section, next to its text. ids: which ones, separated by spaces. {% endcomment -%}
+{%- comment %} The papers of a section, next to its text. ids: which ones, separated by spaces, label: the words above them. {% endcomment -%}
 {%- assign ids = include.ids | split: " " -%}
-<ul class="aside">
-{%- for i in ids %}
-{%- assign p = site.data.publications | where: "id", i | first %}
-  <li><a href="{% include link.html p=p %}" title="{{ p.title | escape }}">{{ p.short }}</a><span>{% include venue.html p=p %} {{ p.year }}</span></li>
-{%- endfor %}
-</ul>
+<div class="aside">
+  <p>{{ include.label | default: "Papers" }}</p>
+  <ul>
+  {%- for i in ids %}
+  {%- assign q = site.data.publications | where: "id", i | first %}
+    <li><a href="{% include link.html p=q %}" title="{{ q.title | escape }}">{{ q.short }}</a><span>{% include venue.html p=q %} {{ q.year }}</span></li>
+  {%- endfor %}
+  </ul>
+</div>

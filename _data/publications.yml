@@ -1,7 +1,7 @@
 # One entry per paper, newest first. The papers page, the counts and the dots in the cloud are built from this file.
 #
 # short:   the name in the list
-# line:    what the paper is about, next to its animation (assets/papers.js)
+# line:    what a first-author paper is about, next to its animation (assets/papers.js) and on its page (publications/<id>.md)
 # city:    where the conference was
 # kind:    journal | conference | workshop | preprint | dissertation | tutorial
 # topics:  cloud | systems | security | performance | learning | positioning
@@ -368,7 +368,7 @@
   doi: 10.1109/INFOCOM53939.2023.10228961
   arxiv: "2212.11465"
   code: https://github.com/tolgaoa/xrfoauth
-  pdf: /files/pdf/infocom2023.pdf
+  pdf: /publications/xrf/atalay-infocom2023.pdf
 
 - title: "Demystifying 5G Traffic Patterns with an Indoor RAN Measurement Campaign"
   id: ran-campaign
@@ -382,7 +382,7 @@
   kind: conference
   topics: [performance]
   doi: 10.1109/GLOBECOM54140.2023.10437330
-  pdf: /files/pdf/globecom2023.pdf
+  pdf: /publications/ran-campaign/atalay-globecom2023.pdf
 
 - title: "OFDRA: Optimal Femtocell Deployment for Accurate Indoor Positioning of RIS-Mounted AVs"
   id: ofdra
@@ -454,7 +454,7 @@
   kind: conference
   topics: [cloud, performance]
   doi: 10.1109/WCNC51071.2022.9771860
-  pdf: /files/pdf/wcnc2022.pdf
+  pdf: /publications/slice-scaling/atalay-wcnc2022.pdf
 
 - title: "GPS Spoofing Detection by Leveraging 5G Positioning Capabilities"
   short: "GPS spoofing"

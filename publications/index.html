@@ -1,8 +1,13 @@
 ---
 title: Papers
+head: "Papers on cloud, distributed systems and security"
+layout: default
 permalink: /publications/
 layer: papers
-description: Papers by Tolga O. Atalay on cloud infrastructure, distributed systems, security, performance, learning agents and wireless positioning.
+share:
+  image: /assets/img/share/papers.jpg
+  alt: A cloud with a dot for every paper, sorted by year.
+description: Papers by Tolga O. Atalay with PDFs, code and short animations, on cloud infrastructure, distributed systems, security, performance, learning agents and wireless positioning.
 ---
 {%- assign first = 0 -%}{%- for p in site.data.publications -%}{%- if p.authors[0] == site.author -%}{%- assign first = first | plus: 1 -%}{%- endif -%}{%- endfor -%}
 {%- assign years = site.data.publications | group_by: "year" %}

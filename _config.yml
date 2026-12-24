@@ -4,8 +4,14 @@ description: >-
   Tolga O. Atalay does research on cloud infrastructure, distributed systems
   and system security.
 
+# The picture that comes up when a link to a page is shared. A page can have its own one in its front matter.
+share:
+  image: /assets/img/og.jpg
+  alt: Tolga O. Atalay next to a large cloud full of servers, with three agents that put them to work.
+
 # The tabs. The name is the first one and leads to the home page.
 menu:
+  - { name: Projects, url: /projects/ }
   - { name: Research, url: /research/ }
   - { name: Papers, url: /publications/ }
   - { name: Service, url: /service/ }
@@ -20,7 +26,10 @@ plugins:
   - jekyll-redirect-from
 defaults:
   - scope: { path: "" }
-    values: { layout: default }
+    values: { layout: default, last_modified_at: 2026-12-24 }    # the day of the last change, for search engines
+  # Every first-author paper has a page of its own. The name of the file is its id in _data/publications.yml.
+  - scope: { path: "publications" }
+    values: { layout: paper, layer: paper, permalink: "/publications/:basename/" }
   - scope: { path: "files" }
     values: { sitemap: false }
 exclude: [README.md, Gemfile, Gemfile.lock, vendor]

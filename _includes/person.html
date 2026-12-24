@@ -1,0 +1,27 @@
+{%- comment %} The person this site is about, for search engines. {% endcomment -%}
+{
+  "@type": "Person",
+  "@id": "{{ '/#person' | absolute_url }}",
+  "name": "Tolga O. Atalay",
+  "givenName": "Tolga",
+  "familyName": "Atalay",
+  "alternateName": ["Tolga Atalay", "Tolga Omer Atalay"],
+  "honorificSuffix": "Ph.D.",
+  "url": "{{ '/' | absolute_url }}",
+  "image": { "@type": "ImageObject", "url": "{{ '/assets/img/tolga-o-atalay.jpg' | absolute_url }}", "width": 620, "height": 744 },
+  "description": {{ site.description | strip_newlines | strip | jsonify }},
+  "jobTitle": "Senior R&D engineer",
+  "worksFor": { "@type": "Organization", "name": "A2 Labs", "address": { "@type": "PostalAddress", "addressLocality": "Arlington", "addressRegion": "VA", "addressCountry": "US" } },
+  "alumniOf": [
+    { "@type": "CollegeOrUniversity", "name": "Virginia Tech", "sameAs": "https://www.vt.edu/" },
+    { "@type": "CollegeOrUniversity", "name": "Technical University of Denmark", "sameAs": "https://www.dtu.dk/" },
+    { "@type": "CollegeOrUniversity", "name": "Bilkent University", "sameAs": "https://www.bilkent.edu.tr/" }
+  ],
+  "award": ["Best Community Paper, ACM MobiCom 2025"],
+  "knowsAbout": ["Cloud infrastructure", "Distributed systems", "System security", "Multi-cloud orchestration", "Kubernetes", "Edge computing", "Microservices", "Service mesh", "Zero trust", "Multi-agent reinforcement learning", "Named Data Networking", "5G core networks", "Open RAN", "Multi-WAN bonding", "Wireless positioning"],
+  "sameAs": [
+    "https://scholar.google.com/citations?user=pFmZryQAAAAJ",
+    "https://github.com/tolgaoa",
+    "https://www.linkedin.com/in/tolga-atalay-020823149/"
+  ]
+}

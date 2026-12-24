@@ -38,8 +38,9 @@ const Site = window.Site = (() => {
   // ---------- tabs ----------
   const shade = () => strip.classList.toggle('down', scrollY > 12);
   addEventListener('scroll', shade, { passive: true }); shade();
-  const tab = path => $$('a', strip).find(a => address.of(a).pathname === path);
-  const choose = path => $$('a', strip).forEach(a => { if (a === tab(path)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  // The page of a paper belongs to the tab Papers.
+  const tab = path => $$('a', strip).find(a => { const p = address.of(a).pathname; return p === path || (p !== '/' && path.startsWith(p)); });
+  const choose = path => $$('a', strip).forEach(a => { if (a === tab(path)) a.setAttribute('aria-current', address.of(a).pathname === path ? 'page' : 'true'); else a.removeAttribute('aria-current'); });
 
   // ---------- email ----------
   // Put together in the browser, so the address is not in the page source.
@@ -49,6 +50,12 @@ const Site = window.Site = (() => {
     if (a.dataset.keep === undefined) a.textContent = m;
   };
   $$('footer .mail').forEach(mail); add('.mail', mail);
+
+  // ---------- copy ----------
+  add('[data-copy]', b => {
+    const from = document.getElementById(b.dataset.copy), says = $('[role=status]', b.parentNode); if (!navigator.clipboard) { b.hidden = true; return; }
+    b.addEventListener('click', () => navigator.clipboard.writeText(from.textContent.trim() + '\n').then(() => 'Copied', () => 'Your browser does not allow this. Please select the text.').then(t => { says.textContent = t; setTimeout(() => { if (says.textContent === t) says.textContent = ''; }, 4000); }));
+  });
 
   // ---------- papers: filter by topic and by words ----------
   // The map above the list shows the same papers as the list.

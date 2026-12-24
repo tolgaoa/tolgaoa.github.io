@@ -1,0 +1,65 @@
+---
+layout: default
+---
+{%- comment %} The page of one paper. paper: its id in _data/publications.yml, where the title, the authors and the links are. {% endcomment -%}
+{%- assign p = site.data.publications | where: "id", page.paper | first -%}
+<div class="view" data-layer="paper" data-film="{{ page.paper }}">
+  <p class="of">{% if p.kind == "dissertation" %}{{ p.venue }}{% elsif p.kind == "preprint" %}arXiv preprint{% else %}{{ p.venue | escape }}{% endif %}, {% if p.city %}{{ p.city }}, {% endif %}{{ p.year }}{% if p.award %}<br><b>{{ p.award }} award</b>{% endif %}</p>
+  <h1 tabindex="-1">{{ p.title | escape }}</h1>
+  <p class="lead">{{ p.line }}</p>
+  <p class="by">{% for a in p.authors %}{% if a == site.author %}<b>{{ a }}</b>{% else %}{{ a }}{% endif %}{% unless forloop.last %}, {% endunless %}{% endfor %}</p>
+  <p class="sr">Next to the text is a large cloud with a short animation that shows what the paper is about.</p>
+</div>
+<ul class="row gets">
+  {%- if p.pdf %}
+  <li><a href="{{ p.pdf }}"><i class="ring"></i><b>PDF</b><span>The full paper</span></a></li>
+  {%- endif %}
+  {%- if p.open %}
+  <li><a href="{{ p.open }}"><i class="ring"></i><b>Open access</b><span>{% if p.kind == "dissertation" %}The full text{% else %}The full paper{% endif %} at Virginia&nbsp;Tech</span></a></li>
+  {%- endif %}
+  {%- if p.arxiv %}
+  <li><a href="https://arxiv.org/abs/{{ p.arxiv }}"><i class="ring"></i><b>arXiv</b><span>{% if p.pdf %}The preprint{% else %}The full paper, free to read{% endif %}</span></a></li>
+  {%- endif %}
+  {%- if p.doi %}
+  <li><a href="https://doi.org/{{ p.doi }}"><i class="ring"></i><b>DOI</b><span>The published version at {% if p.doi contains "10.1145/" %}ACM{% elsif p.doi contains "10.14722/" %}NDSS{% else %}IEEE{% endif %}</span></a></li>
+  {%- endif %}
+  {%- if p.code %}
+  <li><a href="{{ p.code }}"><i class="ring"></i><b>Code</b><span>On GitHub</span></a></li>
+  {%- endif %}
+  <li><a href="#cite"><i class="ring"></i><b>Cite</b><span>As text or BibTeX</span></a></li>
+  <li><a href="/publications/#{{ p.id }}"><i class="ring"></i><b>All papers</b><span>The full list, {{ site.data.publications.size }} entries</span></a></li>
+</ul>
+
+<section class="part" id="summary">
+  <h2>What it is about</h2>
+  <div class="text brief">
+{{ content }}
+  </div>
+  {% assign ids = page.related | join: " " -%}
+  {% include aside.html ids=ids label="Related papers" %}
+</section>
+{%- if page.abstract %}
+
+<section class="part" id="abstract">
+  <h2>Abstract</h2>
+  <div class="text">
+    <p>{{ page.abstract | escape }}</p>
+  </div>
+</section>
+{%- endif %}
+
+<section class="part" id="cite">
+  <h2>Cite this {% if p.kind == "dissertation" %}dissertation{% else %}paper{% endif %}</h2>
+  <div class="text">
+    <p>{{ p.authors | join: ", " }}. {{ p.title | escape }}. {% if p.kind == "dissertation" %}Ph.D. dissertation, Virginia Tech{% elsif p.kind == "preprint" %}arXiv:{{ p.arxiv }}{% elsif p.kind == "journal" %}{{ p.venue | escape }}{% else %}In {{ page.in | escape }}{% endif %}{% if p.detail %}, {{ p.detail }}{% endif %}, {{ p.year }}.{% if p.doi %} <a href="https://doi.org/{{ p.doi }}">doi.org/{{ p.doi }}</a>{% endif %}</p>
+    <pre id="bib">{% include bibtex.html p=p in=page.in %}</pre>
+    <p><button class="do copy" type="button" data-copy="bib">Copy the BibTeX entry</button> <span role="status"></span></p>
+  </div>
+</section>
+
+<section class="part" id="write">
+  <h2>Questions</h2>
+  <div class="text">
+    <p class="large">I am happy to answer questions about this {% if p.kind == "dissertation" %}work{% else %}paper{% endif %}: <a class="mail" data-m="moc.liamg@yalataremoaglot" href="/about/#contact">tolgaomeratalay [at] gmail [dot] com</a></p>
+  </div>
+</section>

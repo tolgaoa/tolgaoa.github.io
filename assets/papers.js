@@ -12,10 +12,10 @@
   const many = (n, f) => Array.from({ length: n }, (_, i) => f(i));
 
   // ---------- drawing ----------
-  let c = null, big = 1;                                                       // the sheet, and how much larger the letters are on small ones
+  let c = null, big = 1, dim = 1;                                              // the sheet, how much larger the letters are on small ones, and how solid everything is
   const slab = (x, y, w, h, r) => { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); };      // older browsers have no round corners
-  const disc = (x, y, r, ink = WHITE, a = 1) => { if (a < .01 || r < .05) return; c.globalAlpha = a; c.fillStyle = ink; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
-  const pen = (ink, a, w, dash) => { c.globalAlpha = a; c.strokeStyle = ink; c.lineWidth = w; c.lineCap = c.lineJoin = 'round'; c.setLineDash(dash || []); };
+  const disc = (x, y, r, ink = WHITE, a = 1) => { if (a < .01 || r < .05) return; c.globalAlpha = a * dim; c.fillStyle = ink; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
+  const pen = (ink, a, w, dash) => { c.globalAlpha = a * dim; c.strokeStyle = ink; c.lineWidth = w; c.lineCap = c.lineJoin = 'round'; c.setLineDash(dash || []); };
   const ring = (x, y, r, ink = WHITE, a = 1, w = 1.5, dash, p = 1) => { if (a < .01 || r < .05 || p <= 0) return; pen(ink, a, w, dash); c.beginPath(); c.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * p); c.stroke(); };
   const long = q => { let s = 0; for (let i = 1; i < q.length; i++) s += Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]); return s; };
   const at = (q, p) => { let s = long(q) * clip(p); for (let i = 1; i < q.length; i++) { const d = Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]); if (s <= d || i === q.length - 1) { const f = d ? Math.min(1, s / d) : 0; return [mix(q[i - 1][0], q[i][0], f), mix(q[i - 1][1], q[i][1], f)]; } s -= d; } return q[0]; };
@@ -23,10 +23,10 @@
     if (a < .01 || p <= 0) return; pen(ink, a, w, dash); c.beginPath(); c.moveTo(...q[0]); let s = long(q) * clip(p); for (let i = 1; i < q.length && s > 0; i++) { const d = Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]), f = d ? Math.min(1, s / d) : 1; c.lineTo(mix(q[i - 1][0], q[i][0], f), mix(q[i - 1][1], q[i][1], f)); s -= d; } c.stroke();
   };
   const bow = (p, q, lift) => many(21, i => { const t = i / 20; return [mix(p[0], q[0], t), mix(p[1], q[1], t) - lift * 4 * t * (1 - t)]; });
-  const words = (text, x, y, a = 1, ink = SOFT, align = 'center', size = 12, weight = 500) => { if (a < .01) return; c.globalAlpha = a; c.fillStyle = ink; c.font = `${weight} ${size * big}px "Site Sans", system-ui, sans-serif`; c.textAlign = align; c.fillText(text, x, y); };
-  const box = (x, y, w, h, r, ink = SOFT, a = 1, lw = 1.4, fill, dash) => { if (a < .01) return; slab(x, y, w, h, r); if (fill) { c.globalAlpha = a; c.fillStyle = fill; c.fill(); } pen(ink, a, lw, dash); c.stroke(); };
-  const bar = (x, y, w, h, ink, a = 1) => { if (a < .01 || w <= 0) return; c.globalAlpha = a; c.fillStyle = ink; slab(x, y, Math.max(w, .1), h, Math.min(2, w / 2)); c.fill(); };
-  const cloud = (x, y, w, a = 1, ink = WHITE, lw = 1.8) => { if (a < .01) return; Site.cloud.icon(c, x, y, w); c.globalAlpha = a; c.fillStyle = '#0d1420'; c.fill(); pen(ink, a, lw); c.stroke(); };
+  const words = (text, x, y, a = 1, ink = SOFT, align = 'center', size = 12, weight = 500) => { if (a < .01) return; c.globalAlpha = a * dim; c.fillStyle = ink; c.font = `${weight} ${size * big}px "Site Sans", system-ui, sans-serif`; c.textAlign = align; c.fillText(text, x, y); };
+  const box = (x, y, w, h, r, ink = SOFT, a = 1, lw = 1.4, fill, dash) => { if (a < .01) return; slab(x, y, w, h, r); if (fill) { c.globalAlpha = a * dim; c.fillStyle = fill; c.fill(); } pen(ink, a, lw, dash); c.stroke(); };
+  const bar = (x, y, w, h, ink, a = 1) => { if (a < .01 || w <= 0) return; c.globalAlpha = a * dim; c.fillStyle = ink; slab(x, y, Math.max(w, .1), h, Math.min(2, w / 2)); c.fill(); };
+  const cloud = (x, y, w, a = 1, ink = WHITE, lw = 1.8) => { if (a < .01) return; Site.cloud.icon(c, x, y, w); c.globalAlpha = a * dim; c.fillStyle = '#0d1420'; c.fill(); pen(ink, a, lw); c.stroke(); };
   const phone = (x, y, a = 1) => { box(x - 5.5, y - 9.5, 11, 19, 2.6, WHITE, a, 1.5, BODY); line([[x - 1.6, y + 6.6], [x + 1.6, y + 6.6]], WHITE, a, 1.2); };
   const tick = (x, y, a = 1, s = 1) => line([[x - 4 * s, y + .2 * s], [x - 1.2 * s, y + 3 * s], [x + 4.4 * s, y - 3.4 * s]], GREEN, a, 1.9);
   const cross = (x, y, a = 1, s = 1) => { line([[x - 3.6 * s, y - 3.6 * s], [x + 3.6 * s, y + 3.6 * s]], RED, a, 1.9); line([[x + 3.6 * s, y - 3.6 * s], [x - 3.6 * s, y + 3.6 * s]], RED, a, 1.9); };
@@ -137,7 +137,7 @@
     'ran-campaign': [14, 3.6, t => {
       TRACES.forEach(([name, down, up], i) => {
         const y = 33 + i * 53, x0 = 85, x1 = 346, n = down.length, w = (x1 - x0) / 84, now = t / 14 * n; words(name, 15, y + 4, 1, WHITE, 'left', 12, 600); line([[x0, y], [x1, y]], LINE, 1, 1);
-        c.save(); c.beginPath(); c.rect(x0, 0, x1 - x0, HIGH); c.clip(); c.fillStyle = BLUE; for (let k = Math.ceil(now) - 86; k <= now + 1; k++) { const j = (k % n + n) % n, x = x1 - (now - k) * w; c.globalAlpha = clip((x - x0) / 22); c.fillRect(x - w, y - down[j] * 26, w * .74, (down[j] + up[j]) * 26); } c.restore();
+        c.save(); c.beginPath(); c.rect(x0, 0, x1 - x0, HIGH); c.clip(); c.fillStyle = BLUE; for (let k = Math.ceil(now) - 86; k <= now + 1; k++) { const j = (k % n + n) % n, x = x1 - (now - k) * w; c.globalAlpha = clip((x - x0) / 22) * dim; c.fillRect(x - w, y - down[j] * 26, w * .74, (down[j] + up[j]) * 26); } c.restore();
       }); line([[85, 171], [85 + 261 * 50 / 84, 171]], DIM, 1, 1); words('10 s', 85 + 261 * 22 / 84, 166, 1, DIM, 'center', 11.2); words('above the line: received', 346, 163, 1, DIM, 'right', 11.2); words('below: sent', 346, 175, 1, DIM, 'right', 11.2);
     }],
 
@@ -195,10 +195,30 @@
   // Plays the animation of a paper on a canvas. The canvas is as wide as its frame and half as high.
   const film = (canvas, id) => {
     const [time, best, scene] = FILMS[id]; let t = 0, w = 0, d = 1; const sheet = canvas.getContext('2d');
-    const paint = () => { if (!w) return; c = sheet; big = Math.max(1, Math.min(1.3, 11.4 * WIDE / 12 / w)); c.setTransform(d * w / WIDE, 0, 0, d * w / WIDE, 0, 0); c.clearRect(0, 0, WIDE, HIGH); c.textBaseline = 'alphabetic'; scene(Site.still() ? best : t); c.globalAlpha = 1; c.setLineDash([]); };
+    const paint = () => { if (!w) return; c = sheet; dim = 1; big = Math.max(1, Math.min(1.3, 11.4 * WIDE / 12 / w)); c.setTransform(d * w / WIDE, 0, 0, d * w / WIDE, 0, 0); c.clearRect(0, 0, WIDE, HIGH); c.textBaseline = 'alphabetic'; scene(Site.still() ? best : t); c.globalAlpha = 1; c.setLineDash([]); };
     const size = () => { const v = canvas.clientWidth; if (!v) return; w = v; d = Math.min(3, window.devicePixelRatio || 1); canvas.width = Math.round(w * d); canvas.height = Math.round(w * d * HIGH / WIDE); paint(); };
     const loop = Site.loop(canvas, dt => { t = (t + dt) % time; paint(); return true; }), eye = new ResizeObserver(size); eye.observe(canvas); size(); loop.want();
     return { stop() { loop.stop(); eye.disconnect(); }, at(v) { t = v; paint(); }, get time() { return time; }, get now() { return t; } };
   };
-  Site.papers = { film, has: id => id in FILMS, ids: Object.keys(FILMS), best: id => FILMS[id][1], time: id => FILMS[id][0] };
+  // The same animation in the large cloud, on the page of the paper. The servers behind it leave it the room.
+  // ctx: the canvas, agents: the three agents of the map
+  const sheet = (ctx, agents, id) => {
+    const h = Site.cloud.hull(ctx, agents), [time, best, scene] = FILMS[id], IDLE = 'rgba(140,160,198,.5)'; let t = 0, k = 1, x0 = 0, y0 = 0, g = 10, came = 0, rounds = 0, X = [], Y = [], near = [];
+    const size = (room, small) => {
+      const old = X.length && { u: h.u, left: h.left, top: h.top }; h.size({ ...room, y1: room.y1 - (small ? 10 : 15) }, small ? 15 : 25, small); const w = 68 * h.u; k = w / WIDE; [x0, y0] = h.at(17.5, 25); g = Math.max(9, Math.min(17, h.u * 2.1));
+      X = []; Y = []; near = []; h.grid(g, (x, y) => { const a = Math.max(x0 - x, x - x0 - w, 0), b = Math.max(y0 - y, y - y0 - w / 2, 0); X.push(x); Y.push(y); near.push(Math.min(1, Math.hypot(a, b) / (g * 1.6))); }); if (old) h.moved(old.u, old.left, old.top);
+    };
+    const servers = a => { c.fillStyle = IDLE; for (let j = 0; j < X.length; j++) { const v = near[j] + (1 - near[j]) * (1 - ease(came * 1.6)); if (v < .03) continue; c.globalAlpha = a * v * (.36 + .64 * (1 - came)); c.beginPath(); c.arc(X[j], Y[j], g * .105, 0, 7); c.fill(); } c.globalAlpha = 1; };
+    return {
+      size, seat: h.seat, rest() { t = best; came = 1; },
+      tick(dt, busy) { if (!busy) { came = Math.min(1, came + dt / .55); if (came > .3) { t += dt; if (t >= time) { t -= time; rounds++; } } agents.forEach((a, i) => h.circle(a, i, dt)); h.trail(dt); } },
+      draw(a = 1) {
+        c = ctx; h.body(a); servers(a); const show = clip((came - .3) / .7); if (show) { dim = a * show * (rounds ? clip(t / .3) : 1); big = Math.max(.8, Math.min(1.3, 11.4 * WIDE / 12 / (k * WIDE))); c.save(); c.translate(x0, y0); c.scale(k, k); c.textBaseline = 'alphabetic'; scene(t); c.restore(); c.globalAlpha = 1; c.setLineDash([]); c.textAlign = 'left'; dim = 1; }
+        h.edge(a); h.tails(a);
+      },
+      get box() { return h.box; }, get dots() { return { X, Y, m: X.length, look: () => [IDLE, g * .105] }; },
+      state: () => ({ id, t, time, came, frame: { x: x0, y: y0, w: k * WIDE, h: k * HIGH }, servers: X.length })
+    };
+  };
+  Site.papers = { film, sheet, has: id => id in FILMS, ids: Object.keys(FILMS), best: id => FILMS[id][1], time: id => FILMS[id][0] };
 })();

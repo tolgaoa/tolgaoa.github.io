@@ -33,7 +33,7 @@ button{cursor:pointer}
 :focus-visible{outline:2px solid var(--a);outline-offset:4px;border-radius:4px}
 h1:focus{outline:none}
 h1,h2,h3,.next a{color:var(--text);font-weight:660;font-stretch:112%;letter-spacing:-.034em}
-p a,li p a,.also a{text-decoration:underline;text-decoration-color:rgba(176,188,204,.5);text-decoration-thickness:1px;text-underline-offset:.22em}
+p a,li p a,.also a,.brief li a{text-decoration:underline;text-decoration-color:rgba(176,188,204,.5);text-decoration-thickness:1px;text-underline-offset:.22em}
 p a:hover{text-decoration-color:var(--text)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .skip{position:fixed;left:16px;top:-80px;z-index:90;padding:12px 18px;border-radius:6px;background:var(--text);color:var(--bg);font-weight:600}
@@ -54,7 +54,6 @@ p a:hover{text-decoration-color:var(--text)}
 .strip.down{background:rgba(7,10,16,.86);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 .strip nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 var(--gap);align-items:center;height:72px;margin:0 var(--m)}
 .strip a{position:relative;justify-self:start;padding:12px 14px 12px 0;color:var(--soft);font-size:calc(16px*var(--u));font-weight:540;letter-spacing:-.005em;transition:color .15s}
-.strip a:first-child{grid-column:span 2}
 .strip a:hover,.strip [aria-current]{color:var(--text)}
 .strip .puff{position:absolute;left:-31px;top:calc(50% - 7.6px)}
 .strip a:hover .puff{background:var(--text)}
@@ -70,7 +69,7 @@ p a:hover{text-decoration-color:var(--text)}
 .stage.gone canvas{opacity:0}
 .leaving .stage.gone canvas{transition:opacity .08s}
 html:not(.js) .stage{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -2 98 66'%3E%3Cpath d='M17 62A17 17 0 0 1 15 28.1 27 27 0 0 1 67.6 18.4 22 22 0 1 1 72 62Z' fill='%230a0f18' stroke='%23eef3f9' stroke-width='.45'/%3E%3C/svg%3E") 72% 45%/auto 68% no-repeat}
-html:not(.js) :is(.motion,.find p:last-child,.fig[data-fig],.stops,.view .key,.view .say){display:none}
+html:not(.js) :is(.motion,.do.copy,.find p:last-child,.fig[data-fig],.stops,.view .key,.view .say){display:none}
 .stage p{position:absolute;right:var(--m);bottom:26px;color:var(--dim);font-size:calc(14px*var(--u))}
 main{position:relative;pointer-events:none}
 main>*{pointer-events:auto;transition:opacity .22s}
@@ -90,7 +89,16 @@ main>.view{pointer-events:none}
 [data-on=home]{--pic:clamp(160px,12cqw,235px);--by:var(--gap)}
 .view[data-layer=home]{padding-left:calc(var(--m) + var(--pic) + var(--by))}
 .view[data-layer=home] img{position:absolute;left:var(--m);top:calc(var(--sky) + 28px + .19*var(--f));width:var(--pic);margin:0}
-.view[data-layer=home] :is(.lead,.who){width:max(330px,var(--side))}
+.view[data-layer=home] .lead{width:min(max(330px,var(--side) + 12px),20.5em)}
+.view[data-layer=home] .who{width:min(max(372px,27cqw),30em)}
+/* what I am working on and the ways to write, under the photo */
+.now{display:grid;grid-template-columns:var(--pic) minmax(0,210px);gap:0 var(--by);margin:clamp(22px,2.4cqw,44px) 0 0 calc(-1*(var(--pic) + var(--by)))}
+.now h2{grid-column:1/-1;margin-bottom:7px;color:var(--dim);font-size:calc(14.5px*var(--u));font-weight:400;font-stretch:100%;letter-spacing:0;line-height:1.3}
+.now b{display:block;width:fit-content;font-size:clamp(19px,1.45cqw,30px);font-weight:660;font-stretch:112%;letter-spacing:-.03em;line-height:1.15;text-decoration:underline;text-decoration-color:rgba(176,188,204,.5);text-decoration-thickness:1px;text-underline-offset:.2em}
+.now a:hover b{text-decoration-color:var(--text)}
+.now span{display:block;margin-top:5px;color:var(--soft);font-size:calc(14.5px*var(--u));line-height:1.42;text-wrap:balance}
+.reach{margin:clamp(18px,1.6cqw,30px) 0 0 calc(-1*(var(--pic) + var(--by)));font-size:calc(14.5px*var(--u));line-height:1.45;white-space:nowrap}
+.reach a{margin-right:14px}
 /* the agents and the cloud pass behind the photo */
 body:has(>.sky):has(>.strip:not(.down)) .view[data-layer=home] img{z-index:61}
 .say,.key{width:var(--side);font-size:calc(14.5px*var(--u));line-height:1.45}
@@ -130,6 +138,7 @@ body:has(>.sky):has(>.strip:not(.down)) .view[data-layer=home] img{z-index:61}
 @keyframes come{from{opacity:0}}
 .trio{white-space:nowrap}
 .trio i{display:inline-block;width:.6em;height:.6em;margin:0 .09em;border-radius:50%;background:var(--k)}
+.trio i:only-of-type{margin-right:.32em}
 .marks span{position:relative;display:block;padding-left:20px}
 .marks :is(small,em){display:block;font:inherit}
 .marks small{margin-top:8px}
@@ -141,12 +150,35 @@ body:has(>.sky):has(>.strip:not(.down)) .view[data-layer=home] img{z-index:61}
 .marks [data-agent]{border-color:var(--k);background:var(--k)}
 .tip{position:absolute;z-index:3;width:max-content;max-width:min(320px,80cqw);padding:9px 13px;border-radius:6px;background:var(--text);color:#0a0e15;font-size:calc(14px*var(--u));line-height:1.4;font-weight:500;pointer-events:none}
 
+/* Projects: the text next to the picture belongs to the project that is shown, and the two names are below the cloud */
+div.say{display:grid;align-items:end}
+.say [data-for]{grid-area:1/1;visibility:hidden;opacity:0;transition:opacity .25s}
+.say [data-for].on{visibility:visible;opacity:1}
+.do{color:var(--text);text-align:left}
+
+/* The page of a paper: its long title is small, and its animation is in the cloud */
+.of,.by{width:var(--side);font-size:calc(14.5px*var(--u));line-height:1.45}
+.view>.of{margin-bottom:14px;color:var(--dim)}
+.view[data-layer=paper] h1{width:var(--side);margin-left:0;font-size:clamp(22px,1.72cqw,40px);line-height:1.17;letter-spacing:-.026em;white-space:normal;text-wrap:balance;overflow-wrap:break-word}
+.view>.by{margin-top:auto;padding-top:15px}
+.view[data-layer=paper]{height:auto;min-height:var(--high)}
+:is(#summary,[data-on=projects] .part)>:is(.text,.aside){grid-row:2}
+.brief>*+*{margin-top:16px}
+.brief>p:first-child{color:#dde5ef;font-size:clamp(17.5px,1.22cqw,25px);line-height:1.5;letter-spacing:-.01em}
+.brief>p:first-child+*{margin-top:24px}
+.brief li{position:relative;padding-left:20px}
+.brief li+li{margin-top:7px}
+.brief li::before{content:"";position:absolute;left:0;top:calc(.8em - 3px);width:6px;height:6px;border-radius:50%;background:var(--ring)}
+pre{margin:22px 0 14px;padding:16px 18px;border:1px solid var(--line);border-radius:7px;background:#0a0f18;color:#d5deea;font:400 calc(14px*var(--u))/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.do.copy+span{margin-left:12px;color:var(--dim)}
+
 /* the row under the map */
 .row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 var(--gap);min-height:var(--row);margin:0 var(--m);padding-top:6px;font-size:calc(14.5px*var(--u));line-height:1.42}
 .stops{position:relative}
-.notes{position:absolute;left:0;bottom:calc(100% + 24px);display:grid;align-items:end;width:var(--side);line-height:1.45}
+.notes{--under:24px;position:absolute;left:0;bottom:calc(100% + var(--under));display:grid;align-items:end;width:var(--side);line-height:1.45}
 .notes>*{grid-area:1/1}
-.notes .key{width:auto;margin-top:14px}
+/* what is real on the map and what is not, in the free column of the row */
+.print{position:absolute;left:calc((var(--w) + var(--gap))*5/6);top:calc(100% + var(--under) + 6px);width:calc((var(--w) + var(--gap))/6 - var(--gap));color:var(--dim)}
 .stops.mapped .aloft,.stops:not(.mapped) .aground{visibility:hidden}
 .row ol{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 var(--gap)}
 .row li>a,.row li>button{position:relative;display:block;width:100%;padding:0;border:0;background:none;text-align:left}
@@ -158,6 +190,24 @@ body:has(>.sky):has(>.strip:not(.down)) .view[data-layer=home] img{z-index:61}
 .row li>a:hover .ring,.row li>button:hover .ring{border-color:var(--text)}
 .row a{color:var(--soft)}
 .row [aria-current] .ring,.row [aria-pressed=true] .ring{border-color:var(--text);background:var(--text)}
+
+/* the two projects */
+.duo li{grid-column:span 3}
+.duo b{margin-bottom:5px;font-size:clamp(24px,2.1cqw,46px);font-weight:660;font-stretch:112%;letter-spacing:-.034em;line-height:1.08}
+.duo span{display:block;max-width:27em;font-size:calc(15.5px*var(--u));line-height:1.45}
+.duo .ring{top:calc(.54*clamp(24px,2.1cqw,46px) - 5.5px)}
+.duo li:has([aria-current]) span{color:#d5deea}
+
+/* low windows: first everything on the left of Home comes closer together, then the projects are only names */
+@media (min-width:1180px) and (max-width:1279px),(min-width:1180px) and (max-width:1799px) and (min-aspect-ratio:17/10),(min-width:1800px) and (min-aspect-ratio:22/10){
+  .now{margin-top:18px}
+  .now h2{margin-bottom:4px}
+  .reach{margin-top:13px}
+  .notes{--under:16px}
+}
+@media (min-width:1800px) and (min-aspect-ratio:22/10){.now{margin-top:34px}}
+@media (min-width:1180px) and (max-width:1279px) and (min-aspect-ratio:16/10),(min-width:1440px) and (min-aspect-ratio:23/10){.now span{display:none}}
+@media (min-width:1700px) and (max-width:2199px) and (min-aspect-ratio:24/10){.reach{display:none}}
 
 /* sections */
 .part,.next{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 var(--gap);margin:0 var(--m);padding-top:clamp(72px,8.2cqw,148px)}
@@ -174,6 +224,7 @@ h3{font-size:clamp(18.5px,1.4cqw,30px);line-height:1.2;letter-spacing:-.022em}
 
 /* papers next to a text */
 .part>.aside{grid-column:1/3;margin-top:clamp(20px,2cqw,36px);padding-top:.2em}
+.aside p{margin-bottom:10px;font-size:calc(14.5px*var(--u));line-height:1.35;color:var(--dim)}
 .aside li{padding-bottom:14px;line-height:1.35}
 .aside a{display:block;width:fit-content;font-weight:600;text-decoration:underline;text-decoration-color:rgba(176,188,204,.5);text-decoration-thickness:1px;text-underline-offset:.22em}
 .aside a:hover{text-decoration-color:var(--text)}
@@ -195,6 +246,7 @@ h3{font-size:clamp(18.5px,1.4cqw,30px);line-height:1.2;letter-spacing:-.022em}
 .fig figcaption button,.do{padding:0;border:0;background:none;text-decoration:underline;text-decoration-color:rgba(176,188,204,.5);text-decoration-thickness:1px;text-underline-offset:.22em}
 .fig figcaption button:hover,.do:hover{text-decoration-color:var(--text)}
 .keep{white-space:nowrap}
+.say .do{margin:-4px 0;padding:4px 0}
 .do:disabled{color:var(--dim);text-decoration:none;cursor:default}
 .fn{--k:#dce4ee;position:absolute;left:0;top:0;z-index:2;display:grid;place-items:center;width:var(--d);height:var(--d);border-radius:50%;background:var(--k);color:#0a0e15;font-size:calc(var(--d)*.27);font-weight:640;letter-spacing:-.01em;line-height:1;pointer-events:none;transition:transform .5s cubic-bezier(.3,.7,.2,1)}
 .fig .body i{display:block;border-radius:50%}
@@ -224,7 +276,7 @@ h3{font-size:clamp(18.5px,1.4cqw,30px);line-height:1.2;letter-spacing:-.022em}
 .off .about b{color:var(--dim);text-decoration:line-through}
 .yard .you{position:absolute;right:calc(100% - 6px);bottom:77px;display:flex;align-items:center;gap:7px;color:var(--dim);font-size:calc(14.5px*var(--u));line-height:13px}
 .yard .you i{order:2;width:13px;height:13px;background:var(--text);box-shadow:0 0 0 5px var(--bg)}
-.fn.over{opacity:.45}
+.fn.over{background:#3b475a;background:color-mix(in srgb,var(--k) 38%,#0a0f18);color:var(--text)}
 .fn.go{z-index:3}
 .curve{grid-column:5/7;grid-row:1/3}
 .graph{position:relative;height:232px;margin-bottom:18px}
@@ -345,7 +397,8 @@ h3{font-size:clamp(18.5px,1.4cqw,30px);line-height:1.2;letter-spacing:-.022em}
 .pub .title{margin-bottom:3px;color:var(--text);font-size:calc(17px*var(--u));line-height:1.38}
 .pub .won{color:var(--text)}
 .links a{margin-right:16px}
-.pub .links{margin-top:3px}
+.pub .links{margin-top:-1px}
+.pub .links a{display:inline-block;padding:4px 0}
 .pub:target h3 a{text-decoration:underline;text-decoration-thickness:.06em;text-underline-offset:.16em}
 .none{margin-top:40px}
 .none button,.motion{padding:0;border:0;background:none;color:var(--text);text-decoration:underline;text-decoration-color:rgba(176,188,204,.5);text-decoration-thickness:1px;text-underline-offset:.22em}
@@ -391,15 +444,18 @@ footer .motion{justify-self:start;padding:3px 0}
 @media (max-width:1179px){
   .learn .body{--d:44px}
   :root{--f:clamp(36px,4.4cqw,50px);--side:auto;--sky:calc(64px + 1.5*var(--f));--high:calc(var(--sky) + clamp(390px,min(62cqw,64svh),700px))}
-  .strip nav{height:64px}
-  .strip a{font-size:15px}
+  .strip nav{grid-template-columns:repeat(6,auto);justify-content:space-between;gap:0;height:64px}
+  .strip a{padding-right:0;font-size:15px}
   .view{height:auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px var(--gap);align-items:start;padding:calc(var(--high) + 14px) var(--m) 0}
   .view h1{position:absolute;left:var(--m);top:calc(64px + .34*var(--f))}
   .view .lead{grid-column:1/5;grid-row:1/3;margin:0}
   .view>:is(.say,.key),.view>.say+.key{grid-column:5/7;margin:.25em 0 0}
   .view img{grid-column:1/3;grid-row:1;width:100%;margin:0}
   .view:has(img) .lead{grid-column:3/7;grid-row:1}
-  [data-on=home]{--note:clamp(172px,calc(322px - 14cqw),226px)}
+  .view[data-layer=paper] .lead{grid-column:1/4;grid-row:1/3}
+  .view>:is(.of,.by){grid-column:4/7;width:auto;margin:.2em 0 0}
+  .view>.by{margin:0;padding:0}
+  [data-on=home]{--note:clamp(120px,calc(300px - 18.4cqw),162px)}
   .view[data-layer=home] .lead{grid-column:1/4;width:auto;min-height:var(--note)}
   /* photo, name and position are above the cloud, and the cloud can reach up next to the photo */
   [data-on=home]{--pic:clamp(112px,16cqw,150px);--sky:calc(118px + .82*var(--f));--high:calc(var(--sky) + clamp(390px,min(62cqw,64svh),700px))}
@@ -407,9 +463,12 @@ footer .motion{justify-self:start;padding:3px 0}
   .view[data-layer=home] img{top:80px;grid-area:auto}
   .view[data-layer=home] h1{left:calc(var(--m) + var(--pic) + var(--by));top:calc(80px - .19*var(--f))}
   .view[data-layer=home] .who{position:absolute;left:calc(var(--m) + var(--pic) + var(--by));right:var(--m);top:calc(88px + .83*var(--f));width:auto;margin:0;font-size:15.5px}
+  /* the projects are right under the cloud, over the two texts */
+  .view[data-layer=home] .now{grid-column:1/5;grid-row:1;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--gap);margin:0 0 20px}
+  .view[data-layer=home] .reach{grid-column:5/7;grid-row:1;margin:calc(1.3*14.5px + 7px + .2em) 0 0;white-space:normal}
+  .view[data-layer=home] .lead{grid-row:2}
   .notes{left:calc((100% + var(--gap))/2);right:0;bottom:100%;align-content:start;align-items:start;width:auto;height:var(--note)}
-  .notes .key{display:flex;flex-wrap:wrap;gap:3px 18px;margin-top:12px}
-  .notes .key :is(small,em){flex:0 0 100%;margin:0}
+  .print{position:static;width:auto;margin-top:12px}
   .row{grid-template-columns:repeat(3,minmax(0,1fr));gap:26px var(--gap);min-height:0;padding-top:44px}
   /* the note is below the cloud, and the text makes room for it */
   .view[data-layer=papers]{padding-top:calc(var(--high) + 14px + var(--push,0px));transition:padding-top .3s cubic-bezier(.3,0,.15,1)}
@@ -417,6 +476,9 @@ footer .motion{justify-self:start;padding:3px 0}
   .paper:not(.inline) canvas{grid-row:1/4;margin:0}
   .paper:not(.inline) .of{margin:2px 0 7px}
   .row ol{display:contents}
+  .duo{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .duo li{grid-column:auto}
+  div.say{align-items:start}
   .part>.text{grid-column:3/7}
   .story p{grid-column:1/-1}
   footer>:nth-child(n+3){grid-column:5/7}
@@ -456,14 +518,17 @@ footer .motion{justify-self:start;padding:3px 0}
   [data-on=service]{--high:calc(var(--sky) + 73cqw)}
   [data-on=life]{--high:calc(var(--sky) + 69cqw)}
   body{font-size:16.5px}
-  .strip nav{grid-template-columns:repeat(5,auto);justify-content:space-between;gap:0;height:62px}
-  .strip a,.strip a:first-child{grid-column:auto;padding:26px 0 8px;font-size:14.5px}
+  .strip nav{height:62px}
+  .strip a{padding:26px 0 8px;font-size:clamp(12px,3.65cqw,14.5px)}
   .strip .puff{left:0;top:8px;width:21px;height:14.5px}
   .strip.down{background:rgba(7,10,16,.92)}
   .long{display:none}.short{display:inline}
   .view{display:block;padding-top:calc(var(--high) + 8px)}
   .view h1{position:relative;left:0;top:0;line-height:1.05}
   .view .lead{margin-top:.75em;font-size:17px;line-height:1.5}
+  .view>.of{margin-bottom:10px}
+  .view>:is(.of,.by){font-size:15px}
+  .view>.by{margin-top:14px}
   .view>:is(.say,.key),.view>.say+.key{margin-top:16px;font-size:15px}
   .view img{width:62%;margin-top:24px}
   [data-on=home]{--pic:clamp(74px,23.6cqw,124px);--by:15px;--f:clamp(25px,8.4cqw,44px);--sky:calc(70px + 1.2*var(--pic));--high:calc(var(--sky) + 84cqw)}
@@ -482,16 +547,19 @@ footer .motion{justify-self:start;padding:3px 0}
   .marks{display:flex;flex-wrap:wrap;gap:4px 22px}
   .marks :is(small,em){flex:0 0 100%}
   .row{display:block;padding-top:34px}
+  .duo b{font-size:25px}
+  .duo .ring{top:8px}
+  .duo li+li{margin-top:22px}
   /* the five situations lie at the foot of the map: five rings and the words of the one that is on */
   .view[data-layer=home]{padding-top:calc(var(--high) + 106px)}
   .stops{display:contents}
   .stops>*{transition:opacity .22s}
   .leaving .stops>*{opacity:0;transition-duration:.12s}
   .view[data-layer=home] .lead{min-height:0;margin-top:0}
+  .view[data-layer=home] .now{margin:26px 0 0}
+  .view[data-layer=home] .reach{margin-top:20px;font-size:15.5px}
   .notes{position:static;height:auto;margin:22px var(--m) 0;font-size:15.5px;line-height:1.5}
-  .notes .key{position:static;gap:3px 15px;margin-top:14px;font-size:14.5px}
-  .notes .key span{padding-left:17px}
-  .notes .key small{margin-top:5px}
+  .print{font-size:14.5px}
   .stops ol{position:absolute;left:var(--m);right:var(--m);top:calc(var(--high) - 6px);display:grid;grid-template-columns:repeat(5,46px);height:100px}
   .stops ol li+li{margin-top:0}
   .stops ol li>button{position:static;height:40px;padding:0}
@@ -503,11 +571,11 @@ footer .motion{justify-self:start;padding:3px 0}
   .row li>a,.row li>button{padding-left:22px}
   .row .ring{left:0}
   .row{font-size:15.5px}
-  .topics,.jump{display:grid;grid-template-columns:1fr 1fr;gap:18px var(--gap)}
-  .topics li+li,.jump li+li{margin-top:0}
+  .topics,.jump,.gets{display:grid;grid-template-columns:1fr 1fr;gap:18px var(--gap)}
+  .topics li+li,.jump li+li,.gets li+li{margin-top:0}
   .part,.next{display:block}
   .part>.aside{margin-top:40px}
-  .aside{display:grid;grid-template-columns:1fr 1fr;gap:0 var(--gap)}
+  .aside ul{display:grid;grid-template-columns:1fr 1fr;gap:0 var(--gap)}
   .part>.text{margin-top:24px}
   .wall a{display:block;padding:17px 0 20px}
   .wall b{display:block;margin-bottom:5px}
@@ -552,8 +620,8 @@ footer .motion{justify-self:start;padding:3px 0}
   .sums p{grid-column:auto;font-size:15px}
   .switch{padding-left:20px}
   .switch .ring{left:0}
-  .next .puff{left:0;top:calc(50% - 7.2px)}
-  .next a{padding-left:32px}
+  .next .puff{left:0}
+  .next a{display:inline-block;padding-left:32px}
   .halves{display:block}
   .half+.half{margin-top:52px}
   .traffic,.traffic tbody,.traffic thead{display:block}
@@ -584,10 +652,11 @@ footer .motion{justify-self:start;padding:3px 0}
 @media print{
   :root{color-scheme:light;--bg:#fff;--text:#000;--soft:#222;--dim:#555;--ring:#777;--line:#ccc;--a:#1f66c9;--f:34pt;--m:0px}
   body{font-size:10.5pt}
-  .skip,.strip,.stage,.sky,.next,.motion,.find,.stops,.topics,.jump,.view .key,.view .say,.notes,.fig[data-fig],.paper,.play{display:none!important}
-  .view,.view[data-layer]{display:block;height:auto;padding:0}
-  .view[data-layer] :is(h1,.lead,.who,img){position:static;width:auto;min-height:0;margin:0 0 14pt}
-  .view .lead,.large,.story p{font-size:13pt;color:#000}
+  .skip,.strip,.stage,.sky,.next,.motion,.find,.stops,.topics,.jump,.view .key,.view .say,.notes,.fig[data-fig],.paper,.play,.do.copy,.gets,.duo{display:none!important}
+  .view,.view[data-layer]{display:block;height:auto;min-height:0;padding:0}
+  .view[data-layer] :is(h1,.lead,.who,.of,.by,.now,.reach,img){position:static;width:auto;min-height:0;margin:0 0 14pt;padding:0}
+  pre{border-color:#ccc!important;background:none!important;color:#000!important}
+  .view .lead,.large,.story p,.brief>p:first-child{font-size:13pt;color:#000}
   .part,.year{display:block;padding-top:26pt}
   .year{padding:0;margin-top:20pt}
   .pub{grid-template-columns:1fr 3fr}
@@ -595,7 +664,7 @@ footer .motion{justify-self:start;padding:3px 0}
   .pub h3{grid-column:1;padding-right:8pt}
   .pub .ring{display:none}
   .part>.aside,.part>.text,.wall a>*,.life .text{margin-top:10pt}
-  h2{font-size:24pt}h3,.pub h3{font-size:14pt}.wall b{font-size:20pt}
+  h2,.view[data-layer=paper] h1{font-size:24pt}[data-on=paper] h2{font-size:17pt}h3,.pub h3{font-size:14pt}.wall b{font-size:20pt}
   .year h2{position:static}
   h2{break-after:avoid}
   .pub,.wall li,.table section{break-inside:avoid}

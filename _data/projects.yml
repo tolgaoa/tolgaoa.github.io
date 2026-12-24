@@ -1,0 +1,12 @@
+# The two projects of the Projects page, which are also on the home page.
+# brief: next to the name on the home page, line: below the picture on the Projects page, about: for search engines. The pictures are in assets/projects.js.
+- id: weavian
+  name: Weavian
+  brief: "Several internet links as one connection"
+  line: "A network device that turns several internet links into one connection. If a link fails, the others carry its traffic."
+  about: "A multi-WAN bonding device that spreads traffic over fiber, cellular and satellite links and brings it together again at anchor servers in the cloud."
+- id: cosmic
+  name: COSMIC
+  brief: "5G networks across three clouds"
+  line: "An orchestrator for 5G in the cloud. It runs the services of a mobile network on AWS, Azure and Google Cloud and adds more when the load grows."
+  about: "An orchestrator built on Kubernetes that deploys and scales the services of 5G network slices on AWS, Azure and Google Cloud."

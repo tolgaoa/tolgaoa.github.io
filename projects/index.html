@@ -1,0 +1,45 @@
+---
+title: Projects
+head: "Projects: Weavian and COSMIC"
+permalink: /projects/
+layer: projects
+share:
+  image: /assets/img/share/projects.jpg
+  alt: A cloud that is reached over fiber, cellular and satellite links at the same time, a sketch of the project Weavian.
+description: "Two projects Tolga O. Atalay is working on. Weavian bonds fiber, cellular and satellite links into one connection. COSMIC runs 5G networks across AWS, Azure and Google Cloud."
+---
+<div class="view" data-layer="projects">
+  <h1 tabindex="-1">Projects</h1>
+  <p class="lead">The two projects I am working on now. One is a device that keeps a place online, the other runs mobile networks in the cloud.</p>
+  <div class="say">
+    <p class="on" data-for="weavian">The traffic goes over three links at once and comes together again at an anchor, a server in the cloud. <button class="do" type="button" data-do="cut">Cut the fiber</button> or <span class="keep"><button class="do" type="button" data-do="lose">switch off the anchor</button>,</span> and it takes another way. The numbers are made up.</p>
+    <p data-for="cosmic">Every colored dot is a service of a mobile network. Three agents <span class="trio"><i data-agent="0"></i><i data-agent="1"></i><i data-agent="2"></i></span> decide in which cloud it runs. <button class="do" type="button" data-do="crowd">Add users</button> or <button class="do" type="button" data-do="dear">raise the price</button> of a cloud, and they get to work. The numbers are made up.</p>
+  </div>
+  <p class="sr">Next to the text is a large cloud with a sketch of each project. The two buttons with their names choose one. The numbers in the sketches are made up.</p>
+</div>
+<div class="row duo">
+  <ol>
+    {%- for p in site.data.projects %}
+    <li><button type="button" data-case="{{ p.id }}"{% if forloop.first %} aria-current="true"{% endif %}><i class="ring"></i><b>{{ p.name }}</b><span>{{ p.line }}</span></button></li>
+    {%- endfor %}
+  </ol>
+  <span class="sr" role="status"></span>
+</div>
+
+<section class="part">
+  <h2>Weavian: several internet links as one</h2>
+  <div class="text">
+    <p class="large">Weavian is a network device for places that have to stay online. It bonds fiber, cellular and satellite links into one connection, so that a place can use all of them at the same time.</p>
+    <p>The traffic is spread over the links and comes together again at anchor servers in the cloud. If a link fails, the others carry its share. If an anchor fails, the device moves to the best one that is left. The usual name for this is multi-WAN bonding and failover.</p>
+  </div>
+  {% include aside.html ids="raider" label="Related paper" %}
+</section>
+
+<section class="part">
+  <h2>COSMIC: 5G networks across three clouds</h2>
+  <div class="text">
+    <p class="large">COSMIC runs the core of a 5G network in the cloud. The core is software today: many small services that let phones into the network, keep track of them and carry their data.</p>
+    <p>COSMIC deploys these services in containers on AWS, Azure and Google Cloud and scales them with the load. It is an orchestrator built on Kubernetes. A network can be split into slices, one for each group of users, and each slice has services of its own. Where they run is a question of cost and delay. Some of my papers are about the same question.</p>
+  </div>
+  {% include aside.html ids="slicepilot 5g-map slice-cost slice-scaling" label="Related papers" %}
+</section>

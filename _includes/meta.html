@@ -1,0 +1,74 @@
+{%- comment %} What search engines and link previews read. p: the paper, on the page of a paper. {% endcomment -%}
+{%- assign p = include.p -%}
+{%- assign name = page.head | default: p.title | default: page.title -%}
+{%- assign say = page.description | default: site.description | strip_newlines | strip -%}
+{%- assign link = page.url | absolute_url -%}
+{%- if p -%}{%- assign image = p.id | prepend: "/assets/img/share/" | append: ".jpg" -%}{%- assign alt = p.line | prepend: "A cloud with a sketch of the paper in it. " -%}{%- else -%}{%- assign image = page.share.image | default: site.share.image -%}{%- assign alt = page.share.alt | default: site.share.alt -%}{%- endif -%}
+<title>{{ name | escape }}{% unless name contains site.title %} | {{ site.title }}{% endunless %}</title>
+<meta name="description" content="{{ say | escape }}">
+<meta name="author" content="{{ site.author }}">
+{%- if page.sitemap == false %}
+<meta name="robots" content="noindex">
+{%- else %}
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+{%- endif %}
+<link rel="canonical" href="{{ link }}">
+<meta property="og:type" content="{% if page.url == '/' %}profile{% elsif p %}article{% else %}website{% endif %}">
+<meta property="og:site_name" content="{{ site.title }}">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="{{ name | escape }}">
+<meta property="og:description" content="{{ say | escape }}">
+<meta property="og:url" content="{{ link }}">
+<meta property="og:image" content="{{ image | absolute_url }}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{ alt | escape }}">
+{%- if page.url == "/" %}
+<meta property="profile:first_name" content="Tolga">
+<meta property="profile:last_name" content="Atalay">
+{%- endif %}
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ name | escape }}">
+<meta name="twitter:description" content="{{ say | escape }}">
+<meta name="twitter:image" content="{{ image | absolute_url }}">
+<meta name="twitter:image:alt" content="{{ alt | escape }}">
+{%- if p %}
+{%- comment %} The tags that Google Scholar and reference managers such as Zotero read. {% endcomment %}
+<meta name="citation_title" content="{{ p.title | escape }}">
+{%- for a in p.authors %}
+<meta name="citation_author" content="{{ a | escape }}">
+{%- endfor %}
+<meta name="citation_publication_date" content="{{ p.year }}">
+{%- if p.kind == "journal" %}
+<meta name="citation_journal_title" content="{{ page.in | escape }}">
+{%- elsif p.kind == "dissertation" %}
+<meta name="citation_dissertation_institution" content="Virginia Tech">
+{%- elsif p.kind == "preprint" %}
+<meta name="citation_technical_report_institution" content="arXiv">
+{%- else %}
+<meta name="citation_conference_title" content="{{ page.in | escape }}">
+{%- endif %}
+{%- if p.detail contains "vol. " %}
+<meta name="citation_volume" content="{{ p.detail | split: 'vol. ' | last | split: ',' | first }}">
+{%- endif %}
+{%- if p.detail contains "no. " %}
+<meta name="citation_issue" content="{{ p.detail | split: 'no. ' | last | split: ',' | first }}">
+{%- endif %}
+{%- if p.detail contains "pp. " %}
+{%- assign pages = p.detail | split: "pp. " | last | split: "–" %}
+<meta name="citation_firstpage" content="{{ pages[0] }}">
+<meta name="citation_lastpage" content="{{ pages[1] }}">
+{%- endif %}
+{%- if p.doi %}
+<meta name="citation_doi" content="{{ p.doi }}">
+{%- endif %}
+{%- if p.arxiv %}
+<meta name="citation_arxiv_id" content="{{ p.arxiv }}">
+{%- endif %}
+{%- if p.pdf and p.pdf contains "/publications/" %}
+<meta name="citation_pdf_url" content="{{ p.pdf | absolute_url }}">
+{%- endif %}
+<meta name="citation_abstract_html_url" content="{{ link }}">
+<meta name="citation_language" content="en">
+{%- endif %}

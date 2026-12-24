@@ -1,0 +1,35 @@
+{%- comment %} The BibTeX entry of a paper. p: its entry in publications.yml, in: the full name of the journal or the proceedings. {% endcomment -%}
+{%- assign p = include.p -%}{%- assign key = p.id | remove: "-" -%}
+{%- assign vol = "" -%}{%- assign no = "" -%}{%- assign pages = "" -%}
+{%- if p.detail contains "vol. " -%}{%- assign vol = p.detail | split: "vol. " | last | split: "," | first -%}{%- endif -%}
+{%- if p.detail contains "no. " -%}{%- assign no = p.detail | split: "no. " | last | split: "," | first -%}{%- endif -%}
+{%- if p.detail contains "pp. " -%}{%- assign pages = p.detail | split: "pp. " | last | replace: "–", "--" -%}{%- endif -%}
+@{% if p.kind == "journal" %}article{% elsif p.kind == "dissertation" %}phdthesis{% elsif p.kind == "preprint" %}misc{% else %}inproceedings{% endif %}{atalay{{ p.year }}{{ key }},
+  author = { {{- p.authors | join: " and " -}} },
+  title = {% raw %}{{{% endraw %}{{ p.title | split: "&" | join: "\&" | escape }}{% raw %}}}{% endraw %},
+{%- if p.kind == "journal" %}
+  journal = { {{- include.in | split: "&" | join: "\&" | escape -}} },
+{%- elsif p.kind == "dissertation" %}
+  school = {Virginia Tech},
+{%- elsif p.kind == "preprint" %}
+  eprint = { {{- p.arxiv -}} },
+  archivePrefix = {arXiv},
+{%- else %}
+  booktitle = { {{- include.in | split: "&" | join: "\&" | escape -}} },
+{%- endif %}
+{%- if vol != "" %}
+  volume = { {{- vol -}} },
+{%- endif %}
+{%- if no != "" %}
+  number = { {{- no -}} },
+{%- endif %}
+{%- if pages != "" %}
+  pages = { {{- pages -}} },
+{%- endif %}
+  year = { {{- p.year -}} }{% if p.doi or p.open %},{% endif %}
+{%- if p.doi %}
+  doi = { {{- p.doi -}} }
+{%- elsif p.open %}
+  url = { {{- p.open -}} }
+{%- endif %}
+}

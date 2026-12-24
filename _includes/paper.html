@@ -1,6 +1,6 @@
 {%- comment %} One entry of the list of papers. p: the entry. {% endcomment -%}
 {%- assign p = include.p -%}
-<h3>{% if p.authors[0] == site.author %}<i class="ring full"></i>{% else %}<i class="ring"></i>{% endif %}<a href="{% if p.doi %}https://doi.org/{{ p.doi }}{% else %}{% include link.html p=p %}{% endif %}">{{ p.short }}</a></h3>
+<h3>{% if p.authors[0] == site.author %}<i class="ring full"></i>{% else %}<i class="ring"></i>{% endif %}<a href="{% if p.doi and p.line == nil %}https://doi.org/{{ p.doi }}{% else %}{% include link.html p=p %}{% endif %}">{{ p.short }}</a></h3>
 <div>
   <p class="title">{{ p.title | escape }}</p>
   <p>{% if p.position %}<b>{{ site.author }}</b>, {{ p.position }}{% endif %}{% for a in p.authors %}{% if a == site.author %}<b>{{ a }}</b>{% else %}{{ a }}{% endif %}{% unless forloop.last %}, {% endunless %}{% endfor %}</p>
@@ -9,6 +9,7 @@
   <p class="won">{{ p.award }} award</p>
   {%- endif %}
   <p class="links">
+  {%- if p.line %}<a href="/publications/{{ p.id }}/">Summary</a> {% endif -%}
   {%- if p.doi %}<a href="https://doi.org/{{ p.doi }}">DOI</a> {% endif -%}
   {%- if p.arxiv %}<a href="https://arxiv.org/abs/{{ p.arxiv }}">arXiv</a> {% endif -%}
   {%- if p.open %}<a href="{{ p.open }}">Open access</a> {% endif -%}
