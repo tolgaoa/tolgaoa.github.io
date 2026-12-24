@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="/assets/img/icon-180.png">
 <meta name="theme-color" content="#070a10">
 <link rel="preload" href="/assets/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/site.css?v={{ site.time | date: '%s' }}">
 <script>document.documentElement.classList.add('js')</script>
 {%- if page.url == "/" %}
 <script type="application/ld+json">
@@ -77,9 +77,9 @@
   <button class="motion" type="button" aria-pressed="false">Stop the agents</button>
 </footer>
 </div>
-<script src="/assets/site.js" defer></script>
-<script src="/assets/cloud.js" defer></script>
-<script src="/assets/map.js" defer></script>
-<script src="/assets/figures.js" defer></script>
+<script src="/assets/site.js?v={{ site.time | date: '%s' }}" defer></script>
+<script src="/assets/cloud.js?v={{ site.time | date: '%s' }}" defer></script>
+<script src="/assets/map.js?v={{ site.time | date: '%s' }}" defer></script>
+<script src="/assets/figures.js?v={{ site.time | date: '%s' }}" defer></script>
 </body>
 </html>
