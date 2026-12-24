@@ -1,0 +1,2 @@
+{%- comment %} The cloud sites of the placement study for the map: name, longitude, latitude, region or not, region it belongs to. {% endcomment -%}
+<script type="application/json">[{% for s in site.data.sites.regions %}["{{ s.name }}",{{ s.at | join: "," }},1],{% endfor %}{% for s in site.data.sites.zones %}["{{ s.name }}",{{ s.at | join: "," }},0,"{{ s.in }}"]{% unless forloop.last %},{% endunless %}{% endfor %}]</script>

@@ -1,0 +1,7 @@
+# The papers on the home page, by the id they have in publications.yml, each with one plain line.
+- { id: 5g-map, line: How much time a system of small services loses when it is spread over edge zones and cloud regions. }
+- { id: slicepilot, line: Learning agents decide in which cloud each part of a network runs. }
+- { id: 5g-stream, line: A service mesh that hands out routes and tokens before the services need them. }
+- { id: 5g-wave, line: Services check each other’s requests without a central server. }
+- { id: xrf, line: Third-party apps have to show who they are and get only the rights they need. }
+- { id: 6g-survey, line: How mobile networks can run in the cloud and what is still open. }

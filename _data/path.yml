@@ -1,0 +1,6 @@
+# Education and work, oldest first: the places on the about page.
+# at: longitude, latitude. mark: the name on the map.
+- { mark: B.Sc., place: Ankara, at: [32.75, 39.87], years: 2012–2016, name: Bilkent University, full: B.Sc. in electrical and electronics engineering }
+- { mark: M.Sc., place: Copenhagen, at: [12.52, 55.79], years: 2016–2018, name: Technical University of Denmark, full: M.Sc. in telecommunications }
+- { mark: Ph.D., place: Blacksburg, at: [-80.42, 37.23], years: 2018–2024, name: Virginia Tech, full: Ph.D. in computer engineering }
+- { mark: A2 Labs, place: Arlington, at: [-77.09, 38.88], years: since 2024, name: A2 Labs, full: Senior R&D engineer }

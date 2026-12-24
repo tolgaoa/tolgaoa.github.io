@@ -1,0 +1,89 @@
+---
+title: Research
+permalink: /research/
+layer: sites
+description: Research by Tolga O. Atalay on where cloud services should run, service meshes, authorization, agents that place services, signed data and positioning.
+---
+<div class="view" data-layer="sites">
+  <h1 class="stem" tabindex="-1">Research</h1>
+  <p class="lead">I study distributed systems made of many small services. For one paper we ran such a system in eight cloud regions and 18 edge zones in twelve cities, and moved its services between them. The agents replay some of these placements.</p>
+  <p class="key marks"><span><i class="puff"></i>Cloud region</span><span><i class="ring"></i>Edge zone</span><span><i class="puff both"></i>Both</span><small>The delays are for light in fiber, there and back.</small></p>
+  <p class="sr">Next to the text is a large cloud with a map of the world in it and these sites. The regions are {% for s in site.data.sites.regions %}{{ s.name }}{% unless forloop.last %}, {% endunless %}{% endfor %}. The edge zones are in {% for s in site.data.sites.zones %}{{ s.name }}{% unless forloop.last %}, {% endunless %}{% endfor %}.</p>
+  {% include sites.html %}
+</div>
+<ul class="row jump">
+  {%- for t in site.data.topics %}
+  <li><a href="#{{ t.id }}"><i class="ring"></i><b>{{ t.name }}</b><span>{{ t.line }}</span></a></li>
+  {%- endfor %}
+</ul>
+{%- assign t = site.data.topics %}
+
+<section class="part" id="placement">
+  <h2>{{ t[0].head }}</h2>
+  {% include aside.html ids="5g-map 5gc-bench ran-campaign" %}
+  <div class="text">
+    <p class="large">One request can pass through many services. When they are spread over several sites, the distance between them counts several times.</p>
+    <p>We measured this on the core of a 5G network, which today is cloud software too: a set of services that call each other over HTTP. We deployed it on AWS in eight regions and 18 edge zones across seven countries and shuffled the services between the two. The tests went from single HTTP transactions up to throughput and packet loss. Placements with fewer trips between sites shortened the chain of calls by 20 to 200&nbsp;ms, depending on the location.</p>
+  </div>
+  {% include fig-place.html %}
+  <h3>What the load looks like</h3>
+  <div class="text">
+    <p>Where a service should run also depends on what it has to carry. In an earlier study we recorded six apps on a radio testbed in the lab, with a phone, a PlayStation 5, an Oculus Quest 2 and others.</p>
+    <p>Netflix moves by far the most data, but it loads in chunks, and between two chunks the gateway can go idle. Games, calls and VR move much less and still keep it busy almost all the time.</p>
+    <p>A newer study puts such a system under load, with control messages and data at the same time, to find out which service becomes the bottleneck.</p>
+  </div>
+  <figure class="fig" id="traffic">
+    {% include traffic.html %}
+    <figcaption>Six apps, recorded on the lab testbed. Downlink above the line and uplink below it, on a square root scale. The thin marks are 10 seconds apart. The Netflix recording is too short to show the pauses between chunks. MB per hour counts both directions. From the GLOBECOM 2023 paper.</figcaption>
+  </figure>
+</section>
+
+<section class="part" id="mesh">
+  <h2>{{ t[1].head }}</h2>
+  {% include aside.html ids="5g-stream mesh-encapsulation" %}
+  <div class="text">
+    <p class="large">Before one service can send a request to another, it asks a registry where to find it, and then asks again for an access token. When the system is spread over several sites, these trips add up.</p>
+    <p>Our service mesh knows the topology and pushes routes, backups and tokens to the sidecar proxies ahead of time. This saves up to two trips to the registry per transaction, and when a service fails, the others already know the backup. On AWS the mesh adds about&nbsp;0.1&nbsp;USD per hour for a service that handles 50,000 requests a minute.</p>
+  </div>
+  {% include fig-mesh.html %}
+</section>
+
+<section class="part" id="authorization">
+  <h2>{{ t[2].head }}</h2>
+  {% include aside.html ids="5g-wave xrf shielding zero-trust" %}
+  <div class="text">
+    <p class="large">Often one server hands out the access tokens for a whole system, which makes it a single point of failure.</p>
+    <p>We built a version without a central server. A proxy next to each service checks the requests that come in. That adds about 155 ms to an HTTP transaction. In a system ten times larger, the added delay is only 1.4 times as long.</p>
+    <p>Another framework is for third-party apps that run on the controller of a network. It checks who they are, decides what each of them may do and lets them discover each other. For DSN 2024 we moved the services that handle the login and its keys into Intel SGX enclaves, which hide the keys even from the machine they run on.</p>
+  </div>
+  {% include fig-guard.html %}
+</section>
+
+<section class="part" id="agents">
+  <h2>{{ t[3].head }}</h2>
+  {% include aside.html ids="slicepilot slice-cost slice-scaling" %}
+  <div class="text">
+    <p class="large">Apps want different things from the same servers. A game needs short delays, a backup should be cheap.</p>
+    <p>Finding the cheapest placement that still meets every requirement is NP-hard, so exact solvers soon become too slow. SlicePilot, with colleagues at Yale, trains one agent for each type of workload instead. On a multi-cloud testbed it was up to 19 times faster than the exact solver and stayed within 7.8% of the optimal cost.</p>
+    <p>There is a <a href="/#agents">small version on the home page</a> that learns while you watch. Two earlier papers measured what it takes to scale virtual networks and to offer them as a service.</p>
+  </div>
+</section>
+
+<section class="part" id="data">
+  <h2>{{ t[4].head }}</h2>
+  {% include aside.html ids="ndn 6g-survey futureg" %}
+  <div class="text">
+    <p class="large">Most networks secure the connection between two machines. When one of them moves, the connection has to move too.</p>
+    <p>With Angelos Stavrou and Lixia Zhang I have argued for Named Data Networking instead, where every piece of data has its own name and signature. Then it does not matter which server it came from or which path it took. We built a version of this into an open-source mobile core and ran it in the cloud. The work continues in an <a href="https://nss.ece.vt.edu/nsf-vines/">NSF-funded project</a> between Virginia Tech and UCLA.</p>
+  </div>
+  {% include fig-signed.html %}
+</section>
+
+<section class="part" id="positioning">
+  <h2>{{ t[5].head }}</h2>
+  {% include aside.html ids="ofdra tactic wi-six" %}
+  <div class="text">
+    <p class="large">Drones, hospital robots and headsets need to know where they are indoors, where there is no GPS.</p>
+    <p>Alireza Famili leads this work. It is a placement problem too: most of the papers are about where to put small radio cells or Wi-Fi routers so that the position comes out right. In some of them a reinforcement learning agent picks the spots. All of them are in the <a href="/publications/#positioning">list of papers</a>.</p>
+  </div>
+</section>

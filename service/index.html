@@ -1,0 +1,38 @@
+---
+title: Service
+permalink: /service/
+layer: service
+redirect_from: [/teaching/, /teaching.html]
+description: Program committees, artifact evaluation, reviewing, talks and tutorials by Tolga O. Atalay.
+---
+{%- assign years = site.data.service | where_exp: "i", "i.year != 'Also'" | group_by: "year" -%}
+{%- assign also = site.data.service | where: "year", "Also" -%}
+
+<div class="view" data-layer="service" data-groups="Program committees:Committees,Artifact evaluation:Artifacts,Reviews,Talks">
+  <h1 tabindex="-1">Service</h1>
+  <p class="lead">Conferences and journals I have worked for as a committee member, reviewer or speaker.</p>
+  <p class="say">The agents light up one year after the other.<span class="fine"> Point at a year below to see it in the cloud.</span></p>
+  <p class="sr">Next to the text is a large cloud with the same conferences and journals, sorted by the kind of work.</p>
+</div>
+<div class="row table">
+  {%- for y in years %}
+  <section data-year="{{ y.name }}">
+    <h2><i class="ring"></i>{{ y.name }}</h2>
+    <ul>
+      {%- for i in y.items %}
+      {%- case i.role %}{% when 'Program committee' %}{% assign g = 0 %}{% when 'Artifact evaluation' %}{% assign g = 1 %}{% when 'Tutorial', 'Session presenter' %}{% assign g = 3 %}{% else %}{% assign g = 2 %}{% endcase %}
+      <li data-name="{{ i.short | default: i.what | remove: 'IEEE/IFIP ' | remove: 'IEEE ' | remove: 'ACM ' }} {{ y.name }}" data-group="{{ g }}">
+        {% if i.url %}<a href="{{ i.url }}">{{ i.what }}</a>{% else %}<b>{{ i.what }}</b>{% endif %}
+        <span>{{ i.role }}{% if i.at %} at {{ i.at | replace: 'IEEE Standards', 'the IEEE Standards' }}{% endif %}{% if i.city %}, {{ i.city }}{% endif %}</span>
+        {%- if i.note %}
+        <span>{{ i.note }}</span>
+        {%- endif %}
+      </li>
+      {%- endfor %}
+    </ul>
+  </section>
+  {%- endfor %}
+  {%- for i in also %}
+  <p class="also">Also special issue editor for {{ i.what }}.</p>
+  {%- endfor %}
+</div>

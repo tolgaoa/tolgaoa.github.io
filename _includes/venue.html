@@ -1,0 +1,2 @@
+{%- comment %} The venue without the name of the society. {% endcomment -%}
+{%- if include.p.kind == "dissertation" -%}Virginia Tech{%- else -%}{{ include.p.venue | remove: "IEEE/IFIP " | remove: "IEEE " | remove: "ACM " | remove: "IFIP " | replace: "FutureG Workshop at NDSS", "FutureG" | replace: "Communications Surveys & Tutorials", "COMST" | replace: "Transactions on Dependable and Secure Computing", "TDSC" | replace: "Journal on Selected Areas in Communications", "JSAC" | replace: "Open Journal of the Communications Society", "OJ-COMS" | escape -}}{%- endif -%}

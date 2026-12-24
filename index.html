@@ -1,0 +1,62 @@
+---
+title: Home
+layer: home
+---
+<div class="view" data-layer="home">
+  <img src="/assets/img/portrait.jpg" width="620" height="744" alt="Portrait of Tolga O. Atalay">
+  <h1 tabindex="-1">Tolga O. <span>Atalay</span></h1>
+  <p class="lead">I do research on cloud infrastructure, distributed systems and security: where services should run, how agents can place them and how to keep attackers out.</p>
+  <p class="who">Senior R&amp;D engineer at A2&nbsp;Labs, Ph.D. from Virginia&nbsp;Tech.</p>
+  <p class="sr">Next to the text is a large cloud full of dots. Every dot is a server. Requests of the users go up into the cloud and answers come down. Three agents switch servers on and off, one for a game, one for an API and one for a backup. The five buttons that follow change the situation.</p>
+  {% include sites.html %}
+</div>
+<div class="row stops">
+  <div class="notes">
+    <p class="aloft">Every dot in the cloud is a server. Three agents <span class="trio"><i data-agent="0"></i><i data-agent="1"></i><i data-agent="2"></i></span> add and remove them as needed. <span class="fine">Click</span><span class="coarse">Tap</span> the cloud to switch some off.<span class="short"> The dots below it are the users, one for every thousand. Their requests go up as white dots, and the answers come down in color.</span></p>
+    <div class="aground">
+      <p>The same three agents look for the cheapest site that is close enough, or else the nearest. <span class="fine">Click</span><span class="coarse">Tap</span> the map to move.</p>
+      <p class="key marks"><em>How long each can wait:</em><span><i class="ring" data-agent="0"></i>Game, 3 ms</span><span><i class="ring" data-agent="1"></i>API, 25 ms</span><span><i class="ring" data-agent="2"></i>Backup, 100 ms</span><small>The delays on the map are for light in fiber, there and back. The <a href="/research/#placement">sites</a> are real. Which one is cheaper is made up.</small></p>
+    </div>
+  </div>
+  <ol>
+    <li><button type="button" data-case="day" aria-current="true"><i class="ring"></i><b>A normal day</b><span>Most of the servers have nothing to do</span></button></li>
+    <li><button type="button" data-case="rush"><i class="ring"></i><b>Rush hour</b><span>Three times the users, so the agents add servers</span></button></li>
+    <li><button type="button" data-case="fail"><i class="ring"></i><b>Servers fail</b><span>Others take over the work</span></button></li>
+    <li><button type="button" data-case="breach"><i class="ring"></i><b>A break-in</b><span>The servers are cut off and replaced</span></button></li>
+    <li><button type="button" data-case="map"><i class="ring"></i><b>On the map</b><span>The cloud is real places, some of them near you</span></button></li>
+  </ol>
+  <span class="sr" role="status"></span>
+</div>
+
+<section class="part story">
+  <p>Behind one tap in an app there can be dozens of small services, often in more than one data center. How long they take depends on <a href="/research/#placement">where they run</a>. Before one of them can use another, it has to <a href="/research/#mesh">find it</a> and <a href="/research/#authorization">show that it may ask</a>. <a href="/research/#agents">Agents can learn</a> where to put each of them, and move them when a site gets slow or goes down. If <a href="/research/#data">the data itself is signed</a>, it does not matter which server it came from. The question of where to put things also comes up for radio transmitters: in the right spots, they can tell a robot <a href="/research/#positioning">where it is</a> without GPS. I work on all of these parts.</p>
+</section>
+
+<section class="part" id="agents">
+  <h2>Three agents learn to place services</h2>
+  <div class="text">
+    <p>An app is usually split into small services. Each of them can run at a small site nearby or in a large region far away. Here one agent looks after each app. At first it moves services around at random. With time it learns which moves lower the cost.</p>
+  </div>
+  {% include fig-learn.html %}
+</section>
+
+<section class="part" id="papers">
+  <h2 class="quiet">Selected papers</h2>
+  <ul class="wall">
+    {%- assign wall = site.data.wall %}
+    {%- for w in wall %}
+    {%- assign p = site.data.publications | where: "id", w.id | first %}
+    <li><a href="{% include link.html p=p %}"><b>{{ p.short }}</b><span>{{ w.line }}</span><span class="when">{% include venue.html p=p %} {{ p.year }}{% if p.award %}<br>{{ p.award }} award{% endif %}</span></a></li>
+    {%- endfor %}
+    <li><a href="/publications/"><b>All papers</b><span>The full list, {{ site.data.publications.size }} entries.</span></a></li>
+  </ul>
+</section>
+
+<section class="part">
+  <h2>Background</h2>
+  <div class="text">
+    <p class="large">I studied electrical engineering in Ankara and telecommunications near Copenhagen, and moved to Virginia for my Ph.D. The dissertation was about the cloud software behind mobile networks: what keeps it from scaling and how to secure it.</p>
+    <p>I still work on both questions. More recently I have also worked with Leandros Tassiulas at Yale on agents that place services in the cloud, and with Lixia Zhang at UCLA on networks that secure the data itself.</p>
+    <p><a href="/about/">More about me</a></p>
+  </div>
+</section>

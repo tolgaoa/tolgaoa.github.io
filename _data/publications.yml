@@ -1,0 +1,451 @@
+# One entry per paper, newest first. The papers page, the counts and the dots in the cloud are built from this file.
+#
+# short:   the name in the list and under the cloud
+# city:    where the conference was
+# kind:    journal | conference | workshop | preprint | dissertation | tutorial
+# topics:  cloud | systems | security | performance | learning | positioning
+# Optional: detail (volume, pages), award, doi, arxiv, pdf, open, code,
+#           id (used to mention a paper elsewhere on the site)
+
+- title: "A Survey on Cloud-Based 6G Deployments: Current Solutions, Future Directions and Open Challenges"
+  id: 6g-survey
+  short: "Cloud survey"
+  authors: [Tolga O. Atalay, Alireza Famili, Amirreza Ghafoori, Angelos Stavrou]
+  venue: "IEEE Communications Surveys & Tutorials"
+  detail: "vol. 28, pp. 7840–7879"
+  year: 2026
+  kind: journal
+  topics: [cloud, systems]
+  doi: 10.1109/COMST.2026.3755607
+  arxiv: "2603.09894"
+
+- title: "RAIDER: A Lightweight UAV-Based Relay Mesh and Edge VNF Framework for Tactical Connectivity"
+  id: raider
+  short: "RAIDER"
+  authors: [Tolga O. Atalay, Alireza Famili, Amirreza Ghafoori, Angelos Stavrou]
+  venue: "IEEE ICC"
+  city: Glasgow
+  year: 2026
+  kind: conference
+  topics: [systems, cloud]
+  doi: 10.1109/ICC59461.2026.11586860
+
+- title: "SlicePilot: Demystifying Network Slice Placement in Heterogeneous Cloud Infrastructures"
+  id: slicepilot
+  short: "SlicePilot"
+  position: second of five authors
+  venue: "IEEE INFOCOM"
+  city: Tokyo
+  year: 2026
+  kind: conference
+  topics: [cloud, learning]
+  doi: 10.1109/INFOCOM59046.2026.11571390
+  arxiv: "2509.18545"
+
+- title: "5GC-Bench: A Framework for Stress-Testing and Benchmarking 5G Core VNFs"
+  id: 5gc-bench
+  short: "Stress tests"
+  position: second of five authors
+  venue: "IEEE WCNC"
+  city: Kuala Lumpur
+  year: 2026
+  kind: conference
+  topics: [performance, cloud]
+  doi: 10.1109/WCNC65185.2026.11555639
+  arxiv: "2509.18443"
+
+- title: "Towards Securing Access Control in 5G and Beyond with Zero Trust"
+  id: zero-trust
+  short: "Zero trust"
+  authors: [Sudip Maitra, Kenechukwu Nwodo, Tolga O. Atalay, Angelos Stavrou, Haining Wang]
+  venue: "ACM CODASPY"
+  city: Frankfurt
+  year: 2026
+  kind: conference
+  topics: [security]
+  doi: 10.1145/3800506.3803516
+
+- title: "Securing Your Airspace: The Interplay Between Cybersecurity, Sensing, and Safety"
+  id: airspace-tutorial
+  short: "Airspace tutorial"
+  authors: [Alireza Famili, Amir Fakhim Babaei, Tolga O. Atalay, Angelos Stavrou]
+  venue: "IEEE/IFIP DSN"
+  city: Charlotte
+  detail: "supplemental volume, pp. 182–183"
+  year: 2026
+  kind: tutorial
+  topics: [positioning, security]
+  doi: 10.1109/DSN-S70715.2026.00044
+
+- title: "5G-MAP: Demystifying the Performance Implications of Cloud-Based 5G Core Deployments"
+  id: 5g-map
+  short: "Edge or cloud"
+  authors: [Tolga O. Atalay, Dragoslav Stojadinovic, Alireza Famili, Angelos Stavrou, Haining Wang]
+  venue: "ACM MobiCom"
+  city: Hong Kong
+  detail: "pp. 559–573"
+  year: 2025
+  kind: conference
+  topics: [cloud, systems, performance]
+  award: Best Community Paper
+  doi: 10.1145/3680207.3723492
+  open: https://vtechworks.lib.vt.edu/items/4e3c12f2-2530-400b-bf82-390cb59bccb8
+  code: https://github.com/tolgaoa/5gmap
+
+- title: "5G-STREAM: Service Mesh Tailored for Reliable, Efficient and Authorized Microservices in the Cloud"
+  id: 5g-stream
+  short: "Service mesh"
+  authors: [Tolga O. Atalay, Alireza Famili, Sudip Maitra, Dragoslav Stojadinovic, Angelos Stavrou, Haining Wang]
+  venue: "IEEE/IFIP DSN"
+  city: Naples
+  detail: "pp. 116–128"
+  year: 2025
+  kind: conference
+  topics: [systems, cloud, security]
+  doi: 10.1109/DSN64029.2025.00025
+
+- title: "Envisioning the Next-Generation Cellular Architecture with Named Data Networking"
+  id: ndn
+  short: "Named data"
+  authors: [Tolga O. Atalay, Angelos Stavrou, Lixia Zhang]
+  venue: "IEEE Computer"
+  detail: "vol. 58, no. 8, pp. 20–29"
+  year: 2025
+  kind: journal
+  topics: [systems, security]
+  doi: 10.1109/MC.2025.3570331
+
+- title: "An OpenRAN Security Framework for Scalable Authentication, Authorization, and Discovery of xApps With Isolated Critical Services"
+  id: xrf-journal
+  short: "XRF, extended"
+  authors: [Tolga O. Atalay, Sudip Maitra, Dragoslav Stojadinovic, Angelos Stavrou, Haining Wang]
+  venue: "IEEE Transactions on Dependable and Secure Computing"
+  detail: "vol. 22, no. 3, pp. 2873–2890"
+  year: 2025
+  kind: journal
+  topics: [security]
+  doi: 10.1109/TDSC.2024.3522218
+
+- title: "Towards Establishing a Systematic Security Framework for Next Generation Cellular Networks"
+  id: futureg
+  short: "Security framework"
+  authors: [Tolga O. Atalay, Tianyuan Yu, Lixia Zhang, Angelos Stavrou]
+  venue: "FutureG Workshop at NDSS"
+  city: San Diego
+  year: 2025
+  kind: workshop
+  topics: [security, systems]
+  doi: 10.14722/futureg.2025.23084
+  pdf: https://www.ndss-symposium.org/wp-content/uploads/futureg25-84.pdf
+
+- title: "STARMAP: Spaceborne Target Acquisition Radar with Meta-RL Assisted Placement"
+  short: "STARMAP"
+  authors: [Alireza Famili, Shihua Sun, Tolga O. Atalay, Angelos Stavrou]
+  venue: "IEEE Open Journal of the Communications Society"
+  detail: "vol. 6, pp. 6218–6241"
+  year: 2025
+  kind: journal
+  topics: [positioning, learning]
+  doi: 10.1109/OJCOMS.2025.3593088
+
+- title: "Harnessing Meta-Reinforcement Learning for Enhanced Tracking in Geofencing Systems"
+  short: "Geofencing"
+  authors: [Alireza Famili, Shihua Sun, Tolga O. Atalay, Angelos Stavrou]
+  venue: "IEEE Open Journal of the Communications Society"
+  detail: "vol. 6, pp. 944–960"
+  year: 2025
+  kind: journal
+  topics: [positioning, learning]
+  doi: 10.1109/OJCOMS.2025.3531318
+
+- title: "TACTIC: Tactical AR/VR Configurable Tracker Investigating Compactness Limits in the Metaverse"
+  id: tactic
+  short: "TACTIC"
+  authors: [Alireza Famili, Tolga O. Atalay, Angelos Stavrou]
+  venue: "IEEE MetaCom"
+  city: Seoul
+  detail: "pp. 348–355"
+  year: 2025
+  kind: conference
+  topics: [positioning]
+  award: Best Paper
+  doi: 10.1109/MetaCom65502.2025.00060
+
+- title: "Precise Positioning for Healthcare Robotics with Retroreflective Tags in 5G Small Cell Networks"
+  id: retroreflective
+  short: "Retroreflective tags"
+  authors: [Alireza Famili, Tolga O. Atalay, Angelos Stavrou]
+  venue: "IFIP Networking"
+  city: Limassol
+  year: 2025
+  kind: conference
+  topics: [positioning]
+  pdf: https://opendl.ifip-tc6.org/db/conf/networking/networking2025/1571126395.pdf
+
+- title: "Enhancing Secure Communication: Deep Q-Learning for Location-Based Authentication"
+  short: "Location-based authentication"
+  authors: [Alireza Famili, Shihua Sun, Tolga O. Atalay, Angelos Stavrou]
+  venue: "IEEE NOMS"
+  city: Honolulu
+  year: 2025
+  kind: conference
+  topics: [positioning, security, learning]
+  doi: 10.1109/NOMS57970.2025.11073687
+
+- title: "HEAL: Healthcare Robot Localization Using Efficient Anchor Layout"
+  short: "HEAL"
+  authors: [Alireza Famili, Tolga O. Atalay, Angelos Stavrou]
+  venue: "IEEE Healthcom"
+  city: Abu Dhabi
+  year: 2025
+  kind: conference
+  topics: [positioning]
+  doi: 10.1109/Healthcom60686.2025.11343202
+
+- title: "Taming the Silent Error: Strategic Femtocell Deployment for Reliable Medical Robot Navigation"
+  short: "Silent error"
+  authors: [Alireza Famili, Tolga O. Atalay, Angelos Stavrou]
+  venue: "IEEE MeditCom"
+  city: Nice
+  year: 2025
+  kind: conference
+  topics: [positioning]
+  doi: 10.1109/MeditCom64437.2025.11104464
+
+- title: "Unlocking the Potential of IEEE 802.11az: A Deep Dive into Ranging Capabilities"
+  short: "IEEE 802.11az"
+  authors: [Alireza Famili, Tolga O. Atalay, Angelos Stavrou]
+  venue: "ICNC"
+  city: Honolulu
+  detail: "pp. 763–769"
+  year: 2025
+  kind: conference
+  topics: [positioning]
+  doi: 10.1109/ICNC64010.2025.10994121
+  pdf: http://www.conf-icnc.org/2025/papers/p763-famili.pdf
+
+- title: "Demystifying the Impact of Multi-RAT Ranging for 6G Metaverse Users"
+  short: "Multi-RAT ranging"
+  authors: [Alireza Famili, Tolga O. Atalay, Angelos Stavrou]
+  venue: "IEEE CCWC"
+  city: Las Vegas
+  detail: "pp. 1037–1043"
+  year: 2025
+  kind: conference
+  topics: [positioning]
+  doi: 10.1109/CCWC62904.2025.10903794
+
+- title: "Evaluating 5G Core Service Mesh Encapsulations in Cloud Deployments"
+  id: mesh-encapsulation
+  short: "Mesh encapsulation"
+  authors: [Tolga O. Atalay, Alireza Famili, Angelos Stavrou]
+  venue: "IEEE NFV-SDN"
+  city: Natal
+  year: 2024
+  kind: conference
+  topics: [systems, cloud, performance]
+  doi: 10.1109/NFV-SDN61811.2024.10807506
+
+- title: "5G-WAVE: A Core Network Framework with Decentralized Authorization for Network Slices"
+  id: 5g-wave
+  short: "Authorization"
+  authors: [Pragya Sharma, Tolga O. Atalay, Hans Andrew Gibbs, Dragoslav Stojadinovic, Angelos Stavrou, Haining Wang]
+  venue: "IEEE INFOCOM"
+  city: Vancouver
+  detail: "pp. 2308–2317"
+  year: 2024
+  kind: conference
+  topics: [security, systems]
+  doi: 10.1109/INFOCOM52122.2024.10621131
+  arxiv: "2404.13242"
+
+- title: "Towards Shielding 5G Control Plane Functions"
+  id: shielding
+  short: "Shielding"
+  authors: [Sudip Maitra, Tolga O. Atalay, Angelos Stavrou, Haining Wang]
+  venue: "IEEE/IFIP DSN"
+  city: Brisbane
+  year: 2024
+  kind: conference
+  topics: [security, cloud]
+  doi: 10.1109/DSN58291.2024.00039
+
+- title: "Design of Secure Scalable Frameworks for Next Generation Cellular Networks"
+  id: dissertation
+  short: "Dissertation"
+  authors: [Tolga O. Atalay]
+  venue: "Ph.D. dissertation, Virginia Tech"
+  year: 2024
+  kind: dissertation
+  topics: [cloud, systems, security]
+  open: https://vtechworks.lib.vt.edu/items/695de33c-3f9d-47d4-ab77-2ef17ff2a586
+
+- title: "RAPID: Reinforcement Learning-Aided Femtocell Placement for Indoor Drone Localization"
+  short: "RAPID"
+  authors: [Alireza Famili, Amin Tabrizian, Tolga O. Atalay, Angelos Stavrou, Peng Wei]
+  venue: "ICCCN"
+  city: Big Island
+  year: 2024
+  kind: conference
+  topics: [positioning, learning]
+  doi: 10.1109/ICCCN61486.2024.10637529
+
+- title: "Precision Tracking in Geofencing Systems Using Deep Reinforcement Learning"
+  short: "Precision tracking"
+  authors: [Alireza Famili, Shihua Sun, Tolga O. Atalay, Angelos Stavrou]
+  venue: "IEEE IPCCC"
+  city: Orlando
+  year: 2024
+  kind: conference
+  topics: [positioning, learning]
+  doi: 10.1109/IPCCC59868.2024.10850391
+
+- title: "GREEN: Precise Geolocation in Metaverse Using Reinforcement Learning-Enabled Sensor Placement"
+  short: "GREEN"
+  authors: [Alireza Famili, Tolga O. Atalay, Amin Tabrizian, Angelos Stavrou]
+  venue: "IEEE MetaCom"
+  city: Hong Kong
+  detail: "pp. 231–238"
+  year: 2024
+  kind: conference
+  topics: [positioning, learning]
+  doi: 10.1109/MetaCom62920.2024.00045
+
+- title: "RADIO: Reinforcement Learning-Aided Deployment of Wi-Fi Routers in 5G Networks for Indoor Drone Orchestrating"
+  short: "RADIO"
+  authors: [Alireza Famili, Amin Tabrizian, Tolga O. Atalay, Angelos Stavrou]
+  venue: "IEEE iThings"
+  city: Copenhagen
+  detail: "pp. 171–178"
+  year: 2024
+  kind: conference
+  topics: [positioning, learning]
+  doi: 10.1109/iThings-GreenCom-CPSCom-SmartData-Cybermatics62450.2024.00048
+
+- title: "5GPS: 5G Femtocell Placement Strategies for Ultra-Precise Indoor Localization in the Metaverse"
+  short: "Cell placement"
+  authors: [Alireza Famili, Tolga O. Atalay, Angelos Stavrou]
+  venue: "ICNC"
+  city: Big Island
+  detail: "pp. 1132–1138"
+  year: 2024
+  kind: conference
+  topics: [positioning]
+  doi: 10.1109/ICNC59896.2024.10556043
+  pdf: http://www.conf-icnc.org/2024/papers/p1132-famili.pdf
+
+- title: "Behind the Scenes of Successful Metaverse User Traversal"
+  short: "User traversal"
+  authors: [Alireza Famili, Tolga O. Atalay, Angelos Stavrou]
+  venue: "iMETA"
+  city: Dubai
+  detail: "pp. 168–175"
+  year: 2024
+  kind: conference
+  topics: [positioning]
+  doi: 10.1109/iMETA62882.2024.10808087
+
+- title: "Securing 5G OpenRAN with a Scalable Authorization Framework for xApps"
+  id: xrf
+  short: "XRF"
+  authors: [Tolga O. Atalay, Sudip Maitra, Dragoslav Stojadinovic, Angelos Stavrou, Haining Wang]
+  venue: "IEEE INFOCOM"
+  city: New York
+  year: 2023
+  kind: conference
+  topics: [security]
+  doi: 10.1109/INFOCOM53939.2023.10228961
+  arxiv: "2212.11465"
+  code: https://github.com/tolgaoa/xrfoauth
+  pdf: /files/pdf/infocom2023.pdf
+
+- title: "Demystifying 5G Traffic Patterns with an Indoor RAN Measurement Campaign"
+  id: ran-campaign
+  short: "Traffic patterns"
+  authors: [Tolga O. Atalay, Alireza Famili, Dragoslav Stojadinovic, Angelos Stavrou]
+  venue: "IEEE GLOBECOM"
+  city: Kuala Lumpur
+  detail: "pp. 1185–1190"
+  year: 2023
+  kind: conference
+  topics: [performance]
+  doi: 10.1109/GLOBECOM54140.2023.10437330
+  pdf: /files/pdf/globecom2023.pdf
+
+- title: "OFDRA: Optimal Femtocell Deployment for Accurate Indoor Positioning of RIS-Mounted AVs"
+  id: ofdra
+  short: "OFDRA"
+  authors: [Alireza Famili, Tolga O. Atalay, Angelos Stavrou, Haining Wang, Jung-Min (Jerry) Park]
+  venue: "IEEE Journal on Selected Areas in Communications"
+  detail: "vol. 41, no. 12, pp. 3783–3798"
+  year: 2023
+  kind: journal
+  topics: [positioning]
+  doi: 10.1109/JSAC.2023.3322821
+
+- title: "Wi-Six: Precise Positioning in the Metaverse via Optimal Wi-Fi Router Deployment in 6G Networks"
+  id: wi-six
+  short: "Wi-Six"
+  authors: [Alireza Famili, Tolga O. Atalay, Angelos Stavrou, Haining Wang]
+  venue: "IEEE MetaCom"
+  city: Kyoto
+  detail: "pp. 17–24"
+  year: 2023
+  kind: conference
+  topics: [positioning]
+  award: Best Paper
+  doi: 10.1109/MetaCom57706.2023.00019
+
+- title: "Wi-Five: Optimal Placement of Wi-Fi Routers in 5G Networks for Indoor Drone Navigation"
+  short: "Wi-Five"
+  authors: [Alireza Famili, Tolga O. Atalay, Angelos Stavrou, Haining Wang]
+  venue: "IEEE VTC Spring"
+  city: Florence
+  year: 2023
+  kind: conference
+  topics: [positioning]
+  doi: 10.1109/VTC2023-Spring57618.2023.10201144
+
+- title: "A First Look at 5G Core Deployments on Public Cloud: Performance Evaluation of Control and User Planes"
+  short: "First look"
+  authors: [Tolga O. Atalay, Dragoslav Stojadinovic, Alireza Famili, Angelos Stavrou, Haining Wang]
+  venue: "arXiv"
+  year: 2023
+  kind: preprint
+  topics: [cloud, performance]
+  arxiv: "2312.04833"
+
+- title: "Network-Slice-as-a-Service Deployment Cost Assessment in an End-to-End 5G Testbed"
+  id: slice-cost
+  short: "Deployment cost"
+  authors: [Tolga O. Atalay, Dragoslav Stojadinovic, Alireza Famili, Angelos Stavrou, Haining Wang]
+  venue: "IEEE GLOBECOM"
+  city: Rio de Janeiro
+  detail: "pp. 2056–2061"
+  year: 2022
+  kind: conference
+  topics: [cloud, performance]
+  doi: 10.1109/GLOBECOM48099.2022.10001579
+
+- title: "Scaling Network Slices with a 5G Testbed: A Resource Consumption Study"
+  id: slice-scaling
+  short: "Resource use"
+  authors: [Tolga O. Atalay, Dragoslav Stojadinovic, Angelos Stavrou, Haining Wang]
+  venue: "IEEE WCNC"
+  city: Austin
+  detail: "pp. 2649–2654"
+  year: 2022
+  kind: conference
+  topics: [cloud, performance]
+  doi: 10.1109/WCNC51071.2022.9771860
+  pdf: /files/pdf/wcnc2022.pdf
+
+- title: "GPS Spoofing Detection by Leveraging 5G Positioning Capabilities"
+  short: "GPS spoofing"
+  authors: [Alireza Famili, Mahsa Foruhandeh, Tolga O. Atalay, Angelos Stavrou, Haining Wang]
+  venue: "IEEE LATINCOM"
+  city: Rio de Janeiro
+  year: 2022
+  kind: conference
+  topics: [positioning, security]
+  doi: 10.1109/LATINCOM56090.2022.10000569

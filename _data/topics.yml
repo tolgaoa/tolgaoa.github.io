@@ -1,0 +1,8 @@
+# The sections of the research page.
+# name and line: the row under the map. head: the heading of the section.
+- { id: placement,     name: Placement,     head: Where services run,              line: Cloud regions and edge zones }
+- { id: mesh,          name: Service mesh,  head: How services find each other,    line: Routes and tokens ahead of time }
+- { id: authorization, name: Authorization, head: Who may ask for what,            line: Checks without one central server }
+- { id: agents,        name: Agents,        head: Agents that place services,      line: Learning where things should run }
+- { id: data,          name: Signed data,   head: Signed data instead of secure connections, line: Security that travels with the data }
+- { id: positioning,   name: Positioning,   head: Where a device is,               line: "Indoors, without GPS" }

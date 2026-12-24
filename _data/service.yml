@@ -1,0 +1,35 @@
+# Newest first. role: how it is listed. what: the conference or journal. short: its name in the cloud.
+# at: the event or organization, if what is the title of a talk. note: goes on a line of its own.
+# city: only for conferences that took or take place somewhere.
+- { year: 2027, role: Program committee, what: IEEE INFOCOM, city: Honolulu }
+- { year: 2027, role: Program committee, what: IEEE ICC, city: "Washington, D.C." }
+- { year: 2027, role: Program committee, what: IEEE GLOBECOM, city: Sydney }
+- { year: 2026, role: Program committee, what: International Conference on Edge Computing (EDGE), short: EDGE }
+- { year: 2026, role: Artifact evaluation, what: NDSS, city: San Diego }
+- year: 2026
+  role: Tutorial
+  what: "Securing Your Airspace: The Interplay Between Cybersecurity, Sensing, and Safety"
+  short: DSN tutorial
+  at: IEEE/IFIP DSN
+  city: Charlotte
+  url: https://doi.org/10.1109/DSN-S70715.2026.00044
+  note: with Alireza Famili, Amir Fakhim Babaei and Angelos Stavrou
+- { year: 2025, role: Program committee, what: "IEEE/IFIP DSN, doctoral symposium", short: IEEE/IFIP DSN, city: Naples }
+- { year: 2025, role: Artifact evaluation, what: NDSS, city: San Diego }
+- { year: 2025, role: Artifact evaluation, what: USENIX Security, city: Seattle }
+- { year: 2025, role: Artifact evaluation, what: ACM CCS, city: Taipei }
+- { year: 2025, role: Artifact evaluation, what: ACM MobiCom, city: Hong Kong }
+- { year: 2025, role: Artifact evaluation, what: IEEE/IFIP DSN, city: Naples }
+- { year: 2024, role: Artifact evaluation, what: IEEE/IFIP DSN, city: Brisbane }
+- { year: 2024, role: Artifact evaluation, what: USENIX WOOT Conference on Offensive Technologies, short: USENIX WOOT, city: Philadelphia }
+- { year: 2024, role: Reviews, what: "IEEE Journal on Selected Areas in Communications, special issue on positioning and sensing over wireless networks", short: JSAC }
+- { year: 2023, role: Program committee, what: International Conference on Intelligent Metaverse Technologies and Applications (iMETA), short: iMETA, city: Tartu }
+- { year: 2023, role: Reviews, what: IEEE Open Journal of the Communications Society, short: OJ-COMS }
+- { year: 2023, role: Reviews, what: Computer Networks }
+- { year: 2023, role: Reviews, what: Journal of Computer Security, short: J. Comput. Security }
+- { year: 2023, role: External reviewer, what: ACM ASIA CCS, city: Melbourne }
+- { year: 2023, role: Session presenter, what: Rapid reaction standardization for Open RAN, short: Open RAN session, at: IEEE Standards Association }
+- { year: 2021, role: Reviews, what: IEEE Transactions on Cloud Computing, short: TCC }
+- { year: 2021, role: Reviews, what: IEEE Transactions on Information Forensics and Security, short: TIFS }
+- { year: 2021, role: External reviewer, what: USENIX Security }
+- { year: Also, role: Editor, what: Drone Communications (MDPI), note: special issue }

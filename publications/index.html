@@ -1,0 +1,42 @@
+---
+title: Papers
+permalink: /publications/
+layer: papers
+description: Papers by Tolga O. Atalay on cloud infrastructure, distributed systems, security, performance, learning agents and wireless positioning.
+---
+{%- assign first = 0 -%}{%- for p in site.data.publications -%}{%- if p.authors[0] == site.author -%}{%- assign first = first | plus: 1 -%}{%- endif -%}{%- endfor -%}
+{%- assign years = site.data.publications | group_by: "year" %}
+<div class="view" data-layer="papers" data-fetch data-title="{{ site.data.publications.size }} publications" data-under="{{ first }} as first author">
+  <h1 class="stem" tabindex="-1">Papers</h1>
+  <p class="lead">Papers on cloud infrastructure, distributed systems, security and positioning. Citations are on <a href="https://scholar.google.com/citations?user=pFmZryQAAAAJ">Google Scholar</a>.</p>
+  <p class="say">Every large dot in the cloud is a paper. The agents take turns to fetch one. <span class="fine">Click a dot to go to its entry in the list.</span><span class="coarse">Tap a dot, and an agent gets that paper for you.</span></p>
+  <p class="key marks"><span><i class="ring full"></i>First author</span><span><i class="ring"></i>Coauthor</span></p>
+  <p class="sr">Next to the text is a large cloud with a dot for every paper, sorted by year. The same papers are in the list below.</p>
+</div>
+<ul class="row topics" aria-label="Topic">
+  {%- assign topics = "cloud:Cloud,systems:Distributed systems,security:Security,performance:Performance,learning:Learning,positioning:Positioning" | split: "," %}
+  {%- for t in topics %}
+  {%- assign v = t | split: ":" %}{%- assign n = 0 -%}{%- for p in site.data.publications -%}{%- if p.topics contains v[0] -%}{%- assign n = n | plus: 1 -%}{%- endif -%}{%- endfor %}
+  <li><button type="button" data-t="{{ v[0] }}" aria-pressed="false"><i class="ring"></i><b>{{ v[1] }}</b><span>{{ n }} papers</span></button></li>
+  {%- endfor %}
+</ul>
+
+<section class="part listing" id="list">
+  <div class="find" role="search">
+    <p class="count" role="status">{{ site.data.publications.size }} entries</p>
+    <p><label for="q">Search</label><input type="search" id="q" autocomplete="off"></p>
+  </div>
+  {%- for y in years %}
+  <section class="year" aria-labelledby="y{{ y.name }}" data-year="{{ y.name }}">
+    <h2 id="y{{ y.name }}">{{ y.name }}</h2>
+    <ul>
+      {%- for p in y.items %}
+      {%- comment %} The papers of the home page are fetched first. {% endcomment -%}
+      {%- assign rank = 50 -%}{%- if p.authors[0] == site.author -%}{%- assign rank = 20 -%}{%- endif -%}{%- for w in site.data.wall -%}{%- if w.id == p.id -%}{%- assign rank = forloop.index -%}{%- endif -%}{%- endfor %}
+      <li class="pub" id="{{ p.id | default: p.title | slugify | truncate: 48, '' }}" data-t="{{ p.topics | join: ' ' }}" data-name="{{ p.short }}" data-sub="{% include venue.html p=p %} {{ p.year }}"{% if p.award %} data-won="{{ p.award }}"{% endif %} data-title="{{ p.title | escape }}" data-rank="{{ rank }}"{% unless p.authors[0] == site.author %} data-ring{% endunless %}>{% include paper.html p=p %}</li>
+      {%- endfor %}
+    </ul>
+  </section>
+  {%- endfor %}
+  <p class="none" hidden>No papers match. <button type="button" id="clear">Show all papers</button></p>
+</section>

@@ -1,31 +1,85 @@
----
-layout: compress
----
-
-{% include base_path %}
-
-<!doctype html>
-<html lang="{{ site.locale | slice: 0,2 }}" class="no-js">
-  <head>
-    {% include head.html %}
-    {% include head/custom.html %}
-  </head>
-
-  <body>
-
-    {% include browser-upgrade.html %}
-    {% include masthead.html %}
-
-    {{ content }}
-
-    <div class="page__footer">
-      <footer>
-        {% include footer/custom.html %}
-        {% include footer.html %}
-      </footer>
-    </div>
-
-    {% include scripts.html %}
-
-  </body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% if page.url == "/" %}{{ site.title }}{% else %}{{ page.title }} | {{ site.title }}{% endif %}</title>
+<meta name="description" content="{{ page.description | default: site.description | strip_newlines | escape }}">
+<meta name="author" content="{{ site.author }}">
+<link rel="canonical" href="{{ page.url | absolute_url }}">
+<meta property="og:type" content="{% if page.url == '/' %}profile{% else %}website{% endif %}">
+<meta property="og:site_name" content="{{ site.title }}">
+<meta property="og:title" content="{% if page.url == '/' %}{{ site.title }}{% else %}{{ page.title }}{% endif %}">
+<meta property="og:description" content="{{ page.description | default: site.description | strip_newlines | escape }}">
+<meta property="og:url" content="{{ page.url | absolute_url }}">
+<meta property="og:image" content="{{ '/assets/img/og.jpg' | absolute_url }}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/img/icon-180.png">
+<meta name="theme-color" content="#070a10">
+<link rel="preload" href="/assets/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<script>document.documentElement.classList.add('js')</script>
+{%- if page.url == "/" %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  "mainEntity": {
+    "@type": "Person",
+    "name": "Tolga O. Atalay",
+    "alternateName": "Tolga Atalay",
+    "url": "{{ '/' | absolute_url }}",
+    "image": "{{ '/assets/img/portrait.jpg' | absolute_url }}",
+    "description": {{ site.description | strip | jsonify }},
+    "worksFor": { "@type": "Organization", "name": "A2 Labs" },
+    "alumniOf": [
+      { "@type": "CollegeOrUniversity", "name": "Virginia Tech" },
+      { "@type": "CollegeOrUniversity", "name": "Technical University of Denmark" },
+      { "@type": "CollegeOrUniversity", "name": "Bilkent University" }
+    ],
+    "knowsAbout": ["Cloud infrastructure", "Distributed systems", "System security", "Edge computing", "Microservices", "Service mesh", "Zero trust", "Multi-agent reinforcement learning", "Named Data Networking", "5G core networks", "Wireless positioning"],
+    "sameAs": [
+      "https://scholar.google.com/citations?user=pFmZryQAAAAJ",
+      "https://github.com/tolgaoa",
+      "https://www.linkedin.com/in/tolga-atalay-020823149/"
+    ]
+  }
+}
+</script>
+{%- endif %}
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="strip">
+  <nav aria-label="Main">
+    <a href="/"{% if page.url == "/" %} aria-current="page"{% endif %}><i class="puff"></i><span class="long">{{ site.title }}</span><span class="short">Home</span></a>
+    {%- for m in site.menu %}
+    <a href="{{ m.url }}"{% if m.url == page.url %} aria-current="page"{% endif %}><i class="puff"></i>{{ m.name }}</a>
+    {%- endfor %}
+  </nav>
+</header>
+<div class="page" data-on="{{ page.layer }}">
+<div class="stage" aria-hidden="true"><canvas></canvas><noscript><p>What is in the cloud needs JavaScript.</p></noscript></div>
+<main id="main">
+{{ content }}
+{%- assign next = nil -%}
+{%- if page.url == "/" -%}{%- assign next = site.menu[0] -%}{%- endif -%}
+{%- for m in site.menu -%}{%- if m.url == page.url -%}{%- assign i = forloop.index -%}{%- assign next = site.menu[i] -%}{%- endif -%}{%- endfor -%}
+{%- if next %}
+<p class="next"><a href="{{ next.url }}"><i class="puff"></i><span>Next:</span> {{ next.name }}</a></p>
+{%- endif %}
+</main>
+<footer>
+  <p><a class="mail" data-m="moc.liamg@yalataremoaglot" href="/about/#contact">Email</a></p>
+  <p><a rel="me" href="https://scholar.google.com/citations?user=pFmZryQAAAAJ">Google Scholar</a> <a rel="me" href="https://github.com/tolgaoa">GitHub</a> <a rel="me" href="https://www.linkedin.com/in/tolga-atalay-020823149/">LinkedIn</a></p>
+  <p>© {{ site.time | date: "%Y" }} {{ site.author }}<br>Updated in {{ site.time | date: "%B %Y" }}</p>
+  <button class="motion" type="button" aria-pressed="false">Stop the agents</button>
+</footer>
+</div>
+<script src="/assets/site.js" defer></script>
+<script src="/assets/cloud.js" defer></script>
+<script src="/assets/map.js" defer></script>
+<script src="/assets/figures.js" defer></script>
+</body>
 </html>

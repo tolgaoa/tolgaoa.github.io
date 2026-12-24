@@ -1,0 +1,24 @@
+# The sites of the placement study (MobiCom 2025): eight AWS regions and 18 edge zones in twelve cities.
+# at: longitude, latitude. in: the region a city belongs to.
+regions:
+  - { name: Oregon,      at: [-119.7, 45.84] }
+  - { name: N. Virginia, at: [-77.46, 39.02] }
+  - { name: Montreal,    at: [-73.6, 45.5] }
+  - { name: London,      at: [-0.13, 51.51] }
+  - { name: Frankfurt,   at: [8.68, 50.11] }
+  - { name: Seoul,       at: [126.98, 37.57] }
+  - { name: Tokyo,       at: [139.69, 35.69] }
+  - { name: Sydney,      at: [151.21, -33.87] }
+zones:
+  - { name: Seattle,     at: [-122.33, 47.61], in: Oregon,      wavelength: true, local: true }
+  - { name: Los Angeles, at: [-118.24, 34.05], in: Oregon,      wavelength: true, local: true }
+  - { name: Denver,      at: [-104.99, 39.74], in: Oregon,      wavelength: true, local: true }
+  - { name: Chicago,     at: [-87.63, 41.88],  in: N. Virginia, wavelength: true, local: true }
+  - { name: Atlanta,     at: [-84.39, 33.75],  in: N. Virginia, wavelength: true, local: true }
+  - { name: New York,    at: [-74.0, 40.71],   in: N. Virginia, wavelength: true, local: true }
+  - { name: Toronto,     at: [-79.38, 43.65],  in: Montreal,    wavelength: true }
+  - { name: London,      at: [-0.13, 51.51],   in: London,      wavelength: true }
+  - { name: Berlin,      at: [13.4, 52.52],    in: Frankfurt,   wavelength: true }
+  - { name: Seoul,       at: [126.98, 37.57],  in: Seoul,       wavelength: true }
+  - { name: Tokyo,       at: [139.69, 35.69],  in: Tokyo,       wavelength: true }
+  - { name: Perth,       at: [115.86, -31.95], in: Sydney,      local: true }

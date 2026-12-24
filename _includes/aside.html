@@ -1,0 +1,8 @@
+{%- comment %} The papers of a section, next to its text. ids: which ones, separated by spaces. {% endcomment -%}
+{%- assign ids = include.ids | split: " " -%}
+<ul class="aside">
+{%- for i in ids %}
+{%- assign p = site.data.publications | where: "id", i | first %}
+  <li><a href="{% include link.html p=p %}" title="{{ p.title | escape }}">{{ p.short }}</a><span>{% include venue.html p=p %} {{ p.year }}</span></li>
+{%- endfor %}
+</ul>
