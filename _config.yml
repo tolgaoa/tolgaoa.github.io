@@ -7,7 +7,7 @@ description: >-
 # The picture that comes up when a link to a page is shared. A page can have its own one in its front matter.
 share:
   image: /assets/img/og.jpg
-  alt: Tolga O. Atalay next to a large cloud full of servers, with three agents that put them to work.
+  alt: Tolga O. Atalay next to a large cloud, a self-healing network of servers with three agents that put others to work when some fail.
 
 # The tabs. The name is the first one and leads to the home page.
 menu:

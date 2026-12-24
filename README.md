@@ -2,7 +2,7 @@
 
 Source of my website, built by GitHub Pages with Jekyll.
 
-Every page has a large cloud with something else in it: servers on the home page, sketches of the two projects, the sites of a study on the research page, the papers, the committees and the reviews, and the places where I studied and worked. Every first-author paper has a page of its own, with its animation in the cloud. Three agents work in and around it, and they carry a small cloud from tab to tab.
+Every page has a large cloud with something else in it: a self-healing network of servers on the home page, sketches of the two projects, the sites of a study on the research page, the papers, the committees and the reviews, and the places where I studied and worked. Every first-author paper has a page of its own, with its animation in the cloud. Three agents work in and around it, and they carry a small cloud from tab to tab.
 
 ## Editing
 

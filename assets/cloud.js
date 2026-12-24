@@ -72,11 +72,13 @@
   const NAMES = ['Game', 'API', 'Backup'], HOME = [[18.4, 47.6], [42.4, 27.4], [72, 43.4]], ASKS = [.36, .5, .14];        // the middle of each service in the cloud, and its share of the requests
   const DAY = [.05, .075, .036], RUSH = [.12, .195, .09], USERS = 48;                                                    // the share of all servers each service needs. A dot below the cloud stands for a thousand users
 
+  const TITLE = ['self-healing', 'network'];                                                                             // what the whole cloud is: servers that fail are replaced by others
+
   // c: the canvas, agents: the three agents of the map
   const large = (c, agents) => {
     const h = hull(c, agents); let floor = 0, g = 10, m = 0, spots = [], thin = false;                                      // g: from server to server, floor: the row of users
     let X, Y, K, on, lev, bad, hot, far, order = [[], [], []], need = [0, 0, 0], todo = [[], [], []], lit = [[], [], []];   // of every server: place, service, on or off, how bright it is, 1 for down and 2 for cut off, a flash when it is asked
-    let key = 'day', clock = 0, since = 0, due = 0, drops = [], fence = null, sign = null, thief = null, tag = null, next = [0, 0, 0], later = [];
+    let key = 'day', clock = 0, since = 0, due = 0, drops = [], fence = null, sign = null, thief = null, tag = null, title = null, next = [0, 0, 0], later = [];
     const people = Array.from({ length: USERS }, (_, i) => ({ i, x: 0, a: 0, to: 0, k: 0, v: 0 }));
     let seed = 11; const dice = () => (seed = seed * 16807 % 2147483647) / 2147483647, any = l => l[Math.floor(dice() * l.length)];
 
@@ -87,7 +89,9 @@
       c.font = face(640, 15); const bold = NAMES.map(t => c.measureText(t).width); c.font = face(500, 13); const wide = c.measureText('200 servers').width;
       spots = HOME.map(([p, q], k) => { const [x, y] = h.at(p, small ? q + 2 : q), w = Math.max(bold[k], wide) + 12; let top = h.top; while (top < y && !(h.holds(x - w / 2, top, 7) && h.holds(x + w / 2, top, 7))) top += 2; return { x, y, r: 0, w, top }; });
       g = Math.max(9, Math.min(17, u * 2.1)); const px = [], py = [], k = [], r = [];
-      h.grid(g, (x, y) => { const d = spots.map(q => Math.hypot(x - q.x, y - q.y)), near = d.indexOf(Math.min(...d)); px.push(x); py.push(y); k.push(near); r.push(d[near]); });
+      // The name of the cloud is below the three services, and there are no servers under it. Small clouds have it in two lines, and the smallest ones a little further to the right, away from the first service.
+      const font = face(640, small ? 14 : 15), lines = small ? TITLE : [TITLE.join(' ')]; c.font = font; const w0 = Math.max(...lines.map(t => c.measureText(t).width)) + 12, ty = h.at(0, small ? 53 : 54.5)[1], tx = Math.max(h.at(45.5, 0)[0], spots[0].x + (spots[0].w + w0) / 2 - 2); title = { x: tx, y: ty, w: w0, h: 18 * lines.length + 4, lines, font };
+      h.grid(g, (x, y) => { if (Math.abs(x - tx) < title.w / 2 && Math.abs(y - ty) < title.h / 2) return; const d = spots.map(q => Math.hypot(x - q.x, y - q.y)), near = d.indexOf(Math.min(...d)); px.push(x); py.push(y); k.push(near); r.push(d[near]); });
       m = px.length; X = Float32Array.from(px); Y = Float32Array.from(py); K = Uint8Array.from(k); on = new Uint8Array(m); lev = new Float32Array(m); bad = new Uint8Array(m); hot = new Float32Array(m); far = r;
       order = [0, 1, 2].map(q => [...X.keys()].filter(j => K[j] === q).sort((a, b) => r[a] - r[b])); tag = point(room, small ? 15 : 25); drops = []; fence = sign = thief = null; later = []; count(true); plan(); obey(); if (old) h.moved(old.u, old.left, old.top);
       if (!old) { set(key); obey(); people.forEach(q => { q.a = q.to; }); } else if (key === 'fail' || key === 'breach') { set(key); while (later.length) later.shift()[1](); thief = null; if (fence) fence.turn = 1; plan(); obey(); }
@@ -114,11 +118,11 @@
     // The servers of a service lie around its middle. Its name is above them and moves up when there are more.
     const grow = f => spots.forEach((q, k) => { const l = lit[k], r = Math.max(g * 1.5, l.length ? far[l[l.length - 1]] : 0); q.r += (r - q.r) * f; });
     const plate = q => ({ x: q.x, y: Math.max(q.top + 19, q.y - q.r - g * .4 - 23), w: q.w, h: 38 });
-    // A word next to a group of servers. It has to be in the cloud, not on a name and rather not on servers that work.
+    // A word next to a group of servers. It has to be in the cloud, not on a name and rather not on servers that work. off: there is no room for it.
     const label = (text, x, y, r) => {
-      c.font = face(500, 13); const w = c.measureText(text).width + 8, high = 20, plates = spots.map(plate); if (tag) plates.push({ x: tag.x, y: tag.y, w: 2 * tag.r + 6, h: 2 * tag.r + 6 }); let best = null, low = 1e9;
+      c.font = face(500, 13); const w = c.measureText(text).width + 8, high = 20, plates = [...spots.map(plate), title]; if (tag) plates.push({ x: tag.x, y: tag.y, w: 2 * tag.r + 6, h: 2 * tag.r + 6 }); let best = null, low = 1e9;
       for (let i = 0; i < 16; i++) { const a = i * TAU / 16, q = { x: x + Math.cos(a) * (r + w / 2 + 2), y: y + Math.sin(a) * (r + high / 2 + 3), w, h: high }; const out = [[-1, -1], [1, -1], [-1, 1], [1, 1]].filter(([p, s]) => !h.holds(q.x + p * w / 2, q.y + s * high / 2, 8)).length, over = plates.filter(t => Math.abs(t.x - q.x) < (t.w + w) / 2 && Math.abs(t.y - q.y) < (t.h + high) / 2 + g).length, busy = X.reduce((n, x, j) => n + (on[j] && Math.abs(x - q.x) < w / 2 && Math.abs(Y[j] - q.y) < high / 2), 0), cost = out * 50 + over * 90 + busy * 4 + Math.abs(Math.sin(a)) * 8 + (Math.cos(a) < 0 ? 4 : 0); if (cost < low) { low = cost; best = q; } }
-      return { ...best, text, a: 0 };
+      return { ...best, text, a: 0, off: low > 60 };
     };
     const group = (x, y, r) => [...X.keys()].filter(j => Math.hypot(X[j] - x, Y[j] - y) < r), after = (s, f) => later.push([since + s, f]);
 
@@ -163,7 +167,7 @@
     const dot = (x, y, r) => { c.moveTo(x + r, y); c.arc(x, y, r, 0, 7); };
     let hidden = []; const covered = (x, y) => hidden.some(q => Math.abs(x - q.x) < q.w / 2 && Math.abs(y - q.y) < q.h / 2);         // the dots under a name are left out
     const servers = (a = 1) => {
-      hidden = spots.map(plate); if (sign && sign.a > .5) hidden.push(sign);
+      hidden = spots.map(plate); if (sign && !sign.off && sign.a > .5) hidden.push(sign);
       c.globalAlpha = a; c.fillStyle = IDLE; c.beginPath(); for (let j = 0; j < m; j++) if (lev[j] < .5 && !bad[j] && !covered(X[j], Y[j])) dot(X[j], Y[j], g * .105); c.fill();
       for (let k = 0; k < 3; k++) { c.fillStyle = INK[k]; for (const j of order[k]) if (lev[j] > .04 && !covered(X[j], Y[j])) { c.globalAlpha = a * Math.min(1, lev[j] * 1.4); c.beginPath(); dot(X[j], Y[j], g * (.1 + .17 * lev[j] + .06 * hot[j])); c.fill(); } }
       c.fillStyle = WHITE; for (let j = 0; j < m; j++) if (hot[j] > .06 && on[j] && !covered(X[j], Y[j])) { c.globalAlpha = a * hot[j] * .8; c.beginPath(); dot(X[j], Y[j], g * .27); c.fill(); }
@@ -174,7 +178,8 @@
     const words = a => {
       c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.globalAlpha = a;
       spots.forEach((q, k) => { const y = plate(q).y; c.font = face(640, 15); c.fillStyle = INK[k]; c.fillText(NAMES[k], q.x, y - 3); c.font = face(500, 13); c.fillStyle = SOFT; c.fillText(lit[k].length + ' servers', q.x, y + 14); });
-      if (sign) { c.globalAlpha = a * sign.a; c.fillStyle = WHITE; c.fillText(sign.text, sign.x, sign.y + 4.5); c.globalAlpha = a; }
+      c.font = title.font; c.fillStyle = WHITE; title.lines.forEach((t, i) => c.fillText(t, title.x, title.y + (i - (title.lines.length - 1) / 2) * 18 + 5)); c.font = face(500, 13);
+      if (sign && !sign.off) { c.globalAlpha = a * sign.a; c.fillStyle = WHITE; c.fillText(sign.text, sign.x, sign.y + 4.5); c.globalAlpha = a; }
       if (tag) { c.textAlign = 'left'; c.fillStyle = WHITE; c.fillText(tag.text, tag.left, tag.y1 + 4.5); }
       if (!thin) {                                                // what the dots below the cloud are
         const n = people.filter(q => q.a > .5).length, x = people[USERS - 1].x + 20, y = h.base + (floor - h.base) * .42; c.textAlign = 'right'; c.fillStyle = SOFT; c.fillText(n + ',000 users', people[0].x - 14, floor + 4.5);
@@ -198,7 +203,7 @@
       rest() { plan(); obey(); if (fence) fence.turn = 1; later.sort((a, b) => a[0] - b[0]); while (later.length && later[0][0] < 3) { later.shift()[1](); plan(); obey(); if (fence) fence.turn = 1; } thief = null; people.forEach(q => { q.a = q.to; }); for (let i = 0; i < 50; i++) tick(.03, true); hot.fill(0); agents.forEach(a => { a.ping = 0; }); plan(); obey(); if (sign) sign.a = 1; },
       report: () => NAMES.map((t, k) => `${t}: ${lit[k].length} servers`).join('. ') + '.' + (sign ? ` Some servers are ${sign.text}.` : ''),
       get box() { return { ...h.box, floor }; }, get dots() { return { X, Y, m, look: j => on[j] ? [INK[K[j]], g * .27] : [IDLE, g * .105] }; },
-      state: () => ({ key, servers: m, need: need.slice(), lit: lit.map(l => l.length), down: bad.reduce((n, v) => n + (v === 1), 0), shut: bad.reduce((n, v) => n + (v === 2), 0), todo: todo.map(l => l.length), users: people.filter(q => q.a > .5).length, drops: drops.length, fence: fence && fence.turn, sign: sign && sign.text, word: sign && { text: sign.text, x: sign.x, y: sign.y, w: sign.w, h: sign.h, on: X.reduce((n, x, j) => n + (on[j] && Math.abs(x - sign.x) < sign.w / 2 && Math.abs(Y[j] - sign.y) < sign.h / 2), 0) }, names: spots.map(plate), tag: tag && { x: tag.x, y: tag.y, r: tag.r, busy: on[tag.j], box: [tag.left, tag.y1 - 8, tag.w, 16], end: [tag.x1, tag.y1] } })
+      state: () => ({ key, servers: m, need: need.slice(), lit: lit.map(l => l.length), down: bad.reduce((n, v) => n + (v === 1), 0), shut: bad.reduce((n, v) => n + (v === 2), 0), todo: todo.map(l => l.length), users: people.filter(q => q.a > .5).length, drops: drops.length, fence: fence && fence.turn, sign: sign && sign.text, word: sign && !sign.off && { text: sign.text, x: sign.x, y: sign.y, w: sign.w, h: sign.h, on: X.reduce((n, x, j) => n + (on[j] && Math.abs(x - sign.x) < sign.w / 2 && Math.abs(Y[j] - sign.y) < sign.h / 2), 0) }, names: spots.map(plate), title: title && { x: title.x, y: title.y, w: title.w, h: title.h }, tag: tag && { x: tag.x, y: tag.y, r: tag.r, busy: on[tag.j], box: [tag.left, tag.y1 - 8, tag.w, 16], end: [tag.x1, tag.y1] } })
     };
   };
 
