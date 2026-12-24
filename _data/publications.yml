@@ -1,6 +1,7 @@
 # One entry per paper, newest first. The papers page, the counts and the dots in the cloud are built from this file.
 #
-# short:   the name in the list and under the cloud
+# short:   the name in the list
+# line:    what the paper is about, next to its animation (assets/papers.js)
 # city:    where the conference was
 # kind:    journal | conference | workshop | preprint | dissertation | tutorial
 # topics:  cloud | systems | security | performance | learning | positioning
@@ -10,6 +11,7 @@
 - title: "A Survey on Cloud-Based 6G Deployments: Current Solutions, Future Directions and Open Challenges"
   id: 6g-survey
   short: "Cloud survey"
+  line: "How mobile networks can run in the cloud and what is still open. The survey goes through the literature with four questions."
   authors: [Tolga O. Atalay, Alireza Famili, Amirreza Ghafoori, Angelos Stavrou]
   venue: "IEEE Communications Surveys & Tutorials"
   detail: "vol. 28, pp. 7840–7879"
@@ -22,6 +24,7 @@
 - title: "RAIDER: A Lightweight UAV-Based Relay Mesh and Edge VNF Framework for Tactical Connectivity"
   id: raider
   short: "RAIDER"
+  line: "Low-cost drones carry a connection over terrain that blocks it, and they run small network services on board."
   authors: [Tolga O. Atalay, Alireza Famili, Amirreza Ghafoori, Angelos Stavrou]
   venue: "IEEE ICC"
   city: Glasgow
@@ -80,6 +83,7 @@
 - title: "5G-MAP: Demystifying the Performance Implications of Cloud-Based 5G Core Deployments"
   id: 5g-map
   short: "Edge or cloud"
+  line: "How much time a system of small services loses when it is spread over edge zones and cloud regions. Measured on eight AWS regions and 18 edge zones."
   authors: [Tolga O. Atalay, Dragoslav Stojadinovic, Alireza Famili, Angelos Stavrou, Haining Wang]
   venue: "ACM MobiCom"
   city: Hong Kong
@@ -95,6 +99,7 @@
 - title: "5G-STREAM: Service Mesh Tailored for Reliable, Efficient and Authorized Microservices in the Cloud"
   id: 5g-stream
   short: "Service mesh"
+  line: "A service mesh that hands out routes and tokens before the services need them. If a service fails, the others already know the backup."
   authors: [Tolga O. Atalay, Alireza Famili, Sudip Maitra, Dragoslav Stojadinovic, Angelos Stavrou, Haining Wang]
   venue: "IEEE/IFIP DSN"
   city: Naples
@@ -107,6 +112,7 @@
 - title: "Envisioning the Next-Generation Cellular Architecture with Named Data Networking"
   id: ndn
   short: "Named data"
+  line: "Every piece of data has its own name and signature, so it does not matter which server it comes from."
   authors: [Tolga O. Atalay, Angelos Stavrou, Lixia Zhang]
   venue: "IEEE Computer"
   detail: "vol. 58, no. 8, pp. 20–29"
@@ -118,6 +124,7 @@
 - title: "An OpenRAN Security Framework for Scalable Authentication, Authorization, and Discovery of xApps With Isolated Critical Services"
   id: xrf-journal
   short: "XRF, extended"
+  line: "The login, token and discovery services run in enclaves that not even their own machine can look into. For handing out tokens that is almost 2.5 times the extra work of containers."
   authors: [Tolga O. Atalay, Sudip Maitra, Dragoslav Stojadinovic, Angelos Stavrou, Haining Wang]
   venue: "IEEE Transactions on Dependable and Secure Computing"
   detail: "vol. 22, no. 3, pp. 2873–2890"
@@ -129,6 +136,7 @@
 - title: "Towards Establishing a Systematic Security Framework for Next Generation Cellular Networks"
   id: futureg
   short: "Security framework"
+  line: "Every service is vouched for by the one above it, up to the operator. A message is refused if nobody vouches for its sender."
   authors: [Tolga O. Atalay, Tianyuan Yu, Lixia Zhang, Angelos Stavrou]
   venue: "FutureG Workshop at NDSS"
   city: San Diego
@@ -238,6 +246,7 @@
 - title: "Evaluating 5G Core Service Mesh Encapsulations in Cloud Deployments"
   id: mesh-encapsulation
   short: "Mesh encapsulation"
+  line: "What it costs when proxies wrap every message between the services of a mobile network, followed step by step with traces."
   authors: [Tolga O. Atalay, Alireza Famili, Angelos Stavrou]
   venue: "IEEE NFV-SDN"
   city: Natal
@@ -273,6 +282,7 @@
 - title: "Design of Secure Scalable Frameworks for Next Generation Cellular Networks"
   id: dissertation
   short: "Dissertation"
+  line: "Five studies of one mobile network that runs in the cloud: its load, its cost, real radios, who may use it and how its services find each other."
   authors: [Tolga O. Atalay]
   venue: "Ph.D. dissertation, Virginia Tech"
   year: 2024
@@ -348,6 +358,7 @@
 - title: "Securing 5G OpenRAN with a Scalable Authorization Framework for xApps"
   id: xrf
   short: "XRF"
+  line: "Third-party apps have to show who they are and get only the rights they need."
   authors: [Tolga O. Atalay, Sudip Maitra, Dragoslav Stojadinovic, Angelos Stavrou, Haining Wang]
   venue: "IEEE INFOCOM"
   city: New York
@@ -362,6 +373,7 @@
 - title: "Demystifying 5G Traffic Patterns with an Indoor RAN Measurement Campaign"
   id: ran-campaign
   short: "Traffic patterns"
+  line: "What videos, calls and games send over a private 5G network. These are recordings from the lab, 28 seconds of each app."
   authors: [Tolga O. Atalay, Alireza Famili, Dragoslav Stojadinovic, Angelos Stavrou]
   venue: "IEEE GLOBECOM"
   city: Kuala Lumpur
@@ -407,7 +419,9 @@
   doi: 10.1109/VTC2023-Spring57618.2023.10201144
 
 - title: "A First Look at 5G Core Deployments on Public Cloud: Performance Evaluation of Control and User Planes"
+  id: first-look
   short: "First look"
+  line: "An early look at a mobile core on AWS. How well the connections between edge zones and regions hold up depends on the traffic."
   authors: [Tolga O. Atalay, Dragoslav Stojadinovic, Alireza Famili, Angelos Stavrou, Haining Wang]
   venue: "arXiv"
   year: 2023
@@ -418,6 +432,7 @@
 - title: "Network-Slice-as-a-Service Deployment Cost Assessment in an End-to-End 5G Testbed"
   id: slice-cost
   short: "Deployment cost"
+  line: "What it costs in AWS, Google Cloud and Azure to give every group of users its own slice of a network. Closer to the users it carries more and costs more."
   authors: [Tolga O. Atalay, Dragoslav Stojadinovic, Alireza Famili, Angelos Stavrou, Haining Wang]
   venue: "IEEE GLOBECOM"
   city: Rio de Janeiro
@@ -430,6 +445,7 @@
 - title: "Scaling Network Slices with a 5G Testbed: A Resource Consumption Study"
   id: slice-scaling
   short: "Resource use"
+  line: "How many services 80 users need when they share them less and less. Memory and throughput are the measured values."
   authors: [Tolga O. Atalay, Dragoslav Stojadinovic, Angelos Stavrou, Haining Wang]
   venue: "IEEE WCNC"
   city: Austin

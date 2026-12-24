@@ -1,6 +1,6 @@
 // The cloud icon and the large clouds.
 // Home: every dot in the cloud is a server. Requests go up into it and the answers come down. Three agents put servers to work.
-// Papers and Service: every dot is a paper, or a conference or journal. The agents fetch them or light them up.
+// Papers and Service: every dot is a paper, or a conference or journal. The agents show the title of a paper after the other, or light up a year after the other.
 (() => {
   'use strict';
   if (!window.Site) return;
@@ -204,26 +204,29 @@
 
   // ---------- Papers and Service ----------
   // items: { text, group, ring }, groups: { text, short }
-  // With fetch: the groups are years and stand on the base of the cloud side by side. The agents take turns to bring an item to the place below the cloud,
-  // and tell(item) is called when it is there. Without fetch: the names are in the cloud too if there is room.
+  // With fetch: the groups are years and stand on the base of the cloud side by side. The agents take turns to go to an item, and its title comes up in the cloud.
+  // Small clouds have no room for a title. There the agents bring the item to the place below the cloud, and tell(item) is called when it is there.
+  // Without fetch: the names are in the cloud too if there is room.
   const MIDDLES = [[18.6, 48], [43.6, 46.4], [71.4, 45.4], [42, 17.6]], LISTS = [[9.4, 0], [32.6, 0], [57, 0], [32.6, 1]];
   const shelf = (c, agents, items, groups, { fetch = false, title = '', under = '', tell = () => {} } = {}) => {
     const h = hull(c, agents); let g = 10, p = 20, r = 6, foot = 0, thin = false, named = false, known = false, X = [], Y = [], heads = [], todo = [], job = null, wait = 1.1, turn = 0, order = [], over = null, card = null, size1 = 13, low = 1e9;
+    let hid = new Float32Array(0), aside = new Uint8Array(0), told = null, plain = 1, dim = 0, open = null, line = null, lane = 0;      // how far every small dot has made room for a text, what is to be read, the item with the note and the line to it
     items.forEach(q => { q.on = q.lev = 1; q.hot = 0; q.by = null; });
     const of = i => items.filter(q => q.group === i), wide = (t, f) => { c.font = f; return c.measureText(t).width; };
 
-    const size = (room, small) => {
+    // below: the titles are below the cloud
+    const size = (room, small, below) => {
       const old = known && { u: h.u, left: h.left, top: h.top }, orbit = small ? 15 : 25; thin = small; foot = small ? 20 : 27;
-      h.size({ ...room, y1: room.y1 - (fetch ? small ? 92 : 94 : 16) }, orbit, small); const { u, left, base } = h; heads = []; low = fetch ? 1e9 : base + orbit; g = Math.max(9, Math.min(17, u * 2.1));
+      h.size({ ...room, y1: room.y1 - (fetch ? below ? 92 : 14 : 16) }, orbit, small); const { u, left, base } = h; heads = []; low = fetch ? 1e9 : base + orbit; g = Math.max(9, Math.min(17, u * 2.1));
       const head = (text, x, y, weight, size, ink, align = 'center') => { const w = wide(text, face(weight, size)); heads.push({ text, x, y, font: face(weight, size), ink, align, w, x0: align === 'center' ? x - w / 2 : x }); };
       if (fetch) {
-        const n = groups.length, step = n > 1 ? 61 / (n - 1) : 0, rows = Math.max(1, ...groups.map((_, i) => Math.ceil(of(i).length / 2))); p = Math.min(42, 4.15 * u, step * u / 2.5 || 99, (HIGH * u * .86 - foot) / rows); r = p * .335;
+        const n = groups.length, step = n > 1 ? 61 / (n - 1) : 0, rows = Math.max(1, ...groups.map((_, i) => Math.ceil(of(i).length / 2))); p = Math.min(42, 4.15 * u, step * u / 2.5 || 99, (HIGH * u * .86 - foot) / rows); r = p * .335; lane = step * u / 2;
         groups.forEach((t, i) => {
-          const x = left + (n > 1 ? 14.5 + step * i : 44.5) * u, own = of(i).sort((a, b) => a.ring - b.ring); own.forEach((q, j) => { q.x = x + (j % 2 - .5) * p; q.y = base - foot - (Math.floor(j / 2) + .5) * p; });
+          const x = left + (n > 1 ? 14.5 + step * i : 44.5) * u, own = of(i).sort((a, b) => a.ring - b.ring); own.forEach((q, j) => { q.x = x + (j % 2 - .5) * p; q.y = base - foot - (Math.floor(j / 2) + .5) * p; q.way = j % 2 ? 1 : -1; q.mid = x; });
           head(t.text, x, base - (small ? 8 : 11), 500, small ? 12 : 13, SOFT);
         });
         const [x, y] = h.at(42, 14.5); head(title, x, y, 640, small ? 16 : 20, WHITE); head(under, x, y + (small ? 17 : 21), 500, small ? 12 : 13.5, SOFT);
-        card = { x: small ? 20 : left + 11 * u, y: base + orbit + (small ? 25 : 30) };
+        card = below ? { x: small ? 20 : left + 11 * u, y: base + orbit + (small ? 25 : 30) } : null;
       } else {
         // As lists with names if every name fits, or else as groups of dots.
         const row = Math.min(31, Math.max(23, 3.2 * u)), long = Math.max(0, ...groups.map((_, i) => LISTS[i] && !LISTS[i][1] ? of(i).length : 0)); size1 = u > 9.6 ? 14.5 : u > 7.6 ? 13.5 : 13; r = 4.3; const title1 = u > 7.6 ? 15 : 14;
@@ -232,21 +235,78 @@
         if (named) { p = row; groups.forEach((t, i) => { head(t.text, x[i] - 4, top[i] - row * .12, 640, title1, WHITE, 'left'); of(i).forEach((q, j) => { q.x = x[i]; q.y = top[i] + (j + .75) * row; q.w = wide(q.text, face(560, size1)); }); }); }
         else { p = Math.min(34, 4.4 * u); r = p * .33; groups.forEach((t, i) => { const [mx, my] = h.at(...MIDDLES[i]), own = of(i), rows = Math.ceil(own.length / 3), y0 = my - rows * p / 2 + (small ? 11 : 14); own.forEach((q, j) => { q.x = mx + (j % 3 - (Math.min(3, own.length) - 1) / 2) * p; q.y = y0 + (Math.floor(j / 3) + .5) * p; }); head(small ? t.short : t.text, mx, y0 - (small ? 19 : 25), 640, small ? 13.5 : 15, WHITE); head(String(own.length), mx, y0 - (small ? 4 : 7), 500, 13, SOFT); }); }
       }
-      sow(); if (old) h.moved(old.u, old.left, old.top); known = true; if (job && job.leg === 1) job.leg = 0;
+      sow(); if (old) h.moved(old.u, old.left, old.top); known = true; if (job && (job.leg === 1 || !card !== !job.card)) job.leg = 0; if (told) { told = lay(told.q); told.t = 9; clear(); } if (line) trace(9);
     };
-    // The other dots of the cloud, with room for what is in it.
+    // The other dots of the cloud, with room for what is in it. They make room for the text in the upper part of the cloud when it comes.
+    const near = (q, x, y) => x > q.x0 - g * .7 && x < q.x0 + q.w + g * .7 && y > q.y - (q.high || 18) && y < q.y + 8;
     const sow = () => {
-      X = []; Y = []; const m = r + g * .62; h.grid(g, (x, y) => { if (items.some(q => x > q.x - m && x < q.x + m + (named ? q.w + 8 : 0) && Math.abs(y - q.y) < m) || heads.some(q => x > q.x0 - g * .7 && x < q.x0 + q.w + g * .7 && y > q.y - 18 && y < q.y + 8)) return; X.push(x); Y.push(y); });
+      const own = fetch ? heads.slice(0, -2) : heads; X = []; Y = []; const m = r + g * .62; h.grid(g, (x, y) => { if (items.some(q => x > q.x - m && x < q.x + m + (named ? q.w + 8 : 0) && Math.abs(y - q.y) < m) || own.some(q => near(q, x, y))) return; X.push(x); Y.push(y); });
+      hid = new Float32Array(X.length); aside = new Uint8Array(X.length); clear(); hid.set(aside);
     };
-    const rename = (a, b) => { if (title !== a || under !== b) { [title, under] = [a, b]; if (known) { [a, b].forEach((t, i) => { const q = heads[heads.length - 2 + i]; q.text = t; q.w = wide(t, q.font); q.x0 = q.x - q.w / 2; }); sow(); } } };
+    const clear = () => { if (!fetch) return; const l = told ? told.lines : heads.slice(-2); X.forEach((x, j) => { aside[j] = l.some(q => near(q, x, Y[j])) || (line && line.path.some((b, i) => i && beside(line.path[i - 1], b, x, Y[j]) < g * .5)) ? 1 : 0; }); };
+    const beside = ([x0, y0], [x1, y1], x, y) => { const dx = x1 - x0, dy = y1 - y0, t = Math.max(0, Math.min(1, ((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - x0 - t * dx, y - y0 - t * dy); };
+
+    // ---------- the title in the cloud ----------
+    // In the upper part of the cloud, above the highest dot: as large as possible, in as few lines as possible, and every line as long as the outline allows.
+    const lay = q => {
+      const [mx, my] = h.at(42, 27), away = 27 * h.u - (thin ? 11 : 19), y0 = h.top + (thin ? 13 : 22), y1 = Math.min(...items.map(i => i.y)) - r - (thin ? 7 : 13), text = q.title.split(' '), sub1 = thin ? 12 : 13.5, most = Math.max(15, Math.min(22, 2.42 * h.u));
+      for (let s = most; ; s -= .5) {
+        const f = face(640, s), w = text.map(t => wide(t, f)), gap = wide(' ', f), high = s * 1.27, last = s < 11.5;
+        for (let n = 1; n <= (s > most - 3 ? 4 : 5); n++) {
+          const full = n * high + sub1 * 1.75, top = (y0 + y1 - full) / 2; if (full > y1 - y0 && !last) break;
+          const room = i => { const a = top + i * high, d = Math.max(Math.abs(a - my), Math.abs(a + high - my)); return Math.min(s * 19.5, 2 * Math.sqrt(Math.max(0, away * away - (a + high < my || a < my ? d * d : 0)))); };
+          // Lines of about the same share of their room.
+          const fill = k => { const l = [[]]; let x = 0; for (let i = 0; i < text.length; i++) { const row = l.length - 1, x1 = x + (x ? gap : 0) + w[i]; if (x1 <= room(row) * k) { l[row].push(i); x = x1; } else { if (row === n - 1 || !l[row].length) return null; l.push([i]); x = w[i]; if (x > room(row + 1) * k) return null; } } return l; };
+          if (!fill(1)) { if (!last || n < 5) continue; } let a = .3, b = 1; for (let i = 0; i < 9; i++) { const k = (a + b) / 2; if (fill(k)) b = k; else a = k; }
+          const rows = fill(b) || [text.map((_, i) => i)], words = [], lines = rows.map((l, i) => { const long = l.reduce((v, j) => v + w[j], (l.length - 1) * gap), x0 = mx - long / 2, y = top + (i + .5 * (n - rows.length)) * high + s * .98; let x = x0; for (const j of l) { words.push({ text: text[j], x, y, i: j }); x += w[j] + gap; } return { x0, w: long, y, high: s * 1.05 }; });
+          const sub = q.sub + (q.won ? ', ' + q.won + ' award' : ''), long = wide(sub, face(500, sub1)), y = lines[lines.length - 1].y + sub1 * 1.72; lines.push({ x0: mx - long / 2, w: long, y, high: 18 }); return { q, words, lines, sub, x: mx, y, s, sub1, t: 0, a: 1 };
+        }
+      }
+    };
+    const wanted = () => card || !fetch ? null : over || (job && job.leg === 2 ? job.q : open), clip = t => Math.max(0, Math.min(1, t));
+    // The old title is gone at once, and the words of the new one come up one after the other.
+    const read = dt => {
+      const q = wanted(), was = told; if (told && told.q !== q && (told.a -= dt / .08) <= 0) told = null; else if (told && told.q === q) { told.a = Math.min(1, told.a + dt / .1); told.t += dt; } if (!told && q && plain < .4) told = lay(q); if (told !== was) clear();
+      plain += ((told || q ? 0 : 1) - plain) * (1 - Math.exp(-dt * (told || q ? 34 : 9))); const f = 1 - Math.exp(-dt * 13); for (let j = 0; j < hid.length; j++) hid[j] += (aside[j] - hid[j]) * f; dim += ((over || open ? 1 : 0) - dim) * (1 - Math.exp(-dt * 9));
+    };
+    const title1 = a => {
+      const { words, sub, x, y, s, sub1, t } = told, step = Math.min(.024, .26 / words.length); c.textAlign = 'left'; c.font = face(640, s); c.fillStyle = WHITE;
+      for (const w of words) { const v = clip((t - w.i * step) / .24); if (!v) continue; c.globalAlpha = a * told.a * v; c.fillText(w.text, w.x, w.y + (1 - v) ** 3 * s * .6); }
+      c.globalAlpha = a * told.a * clip((t - words.length * step - .05) / .22); c.textAlign = 'center'; c.font = face(500, sub1); c.fillStyle = SOFT; c.fillText(sub, x, y);
+    };
+
+    // ---------- the line to the note ----------
+    // From the dot into the lane between two rows of dots, and on to the note on the left. On narrow screens it goes down between two years to the note below the cloud.
+    // to: { x, y0, y1 }, the right edge of the note, or { y }, its upper edge. Returns the end of the line.
+    const trace = p1 => {
+      const { q, to } = line, k = Math.SQRT1_2, s = r + (thin ? 3 : 4.5); if (to.y === undefined) { const y = q.y - p / 2, y1 = Math.max(to.y0, Math.min(to.y1, y)); line.path = [[q.x - s * k, q.y - s * k], [q.x - Math.max(p / 2, s * k), y], [to.x + Math.abs(y - y1), y], [to.x, y1]]; }
+      else { const x = q.mid + q.way * lane, d = Math.abs(x - q.x); line.path = [[q.x + q.way * s * k, q.y + s * k], [x, q.y + d], [x, to.y]]; }
+      line.s = s; line.long = line.path.reduce((v, b, i) => i ? v + Math.hypot(b[0] - line.path[i - 1][0], b[1] - line.path[i - 1][1]) : 0, 0); line.p = Math.min(1, Math.max(line.p, p1 || 0)); clear(); return line.path[line.path.length - 1];
+    };
+    const link = (q, to) => { const same = line && line.q === q; open = q; if (!same) line = { q, p: 0, path: [] }; line.to = to; line.end = 1; return trace(); };
+    const loose = now => { open = null; if (line) line.end = 0; if (now) { line = null; clear(); } if (job && job.stay) { job.stay = false; job.t = 4.5; } };
+    const pull = dt => { if (!line) return; const f = dt / (.16 + line.long / 4000); if (line.end) line.p = Math.min(1, line.p + f); else if ((line.p -= f * 1.6) <= 0) { line = null; clear(); } };
+    // Everything at once, for a picture that stands still.
+    const now = () => { if (!fetch) return; const q = wanted(); told = q && lay(q); if (told) told.t = 9; plain = told ? 0 : 1; dim = over || open ? 1 : 0; if (line) { if (line.end) line.p = 1; else line = null; } clear(); hid.set(aside); };
+    const tie = a => {
+      c.globalAlpha = a; c.strokeStyle = SOFT; c.lineWidth = thin ? 1.2 : 1.4; c.lineJoin = 'round'; c.beginPath(); c.arc(line.q.x, line.q.y, line.s, 0, 7); c.stroke(); let left = ease(line.p) * line.long; c.beginPath(); line.path.forEach(([x, y], i) => { if (!i) return c.moveTo(x, y); const [x0, y0] = line.path[i - 1], d = Math.hypot(x - x0, y - y0), t = d ? Math.min(1, left / d) : 0; if (left > 0) c.lineTo(x0 + (x - x0) * t, y0 + (y - y0) * t); left -= d; }); c.stroke();
+    };
+    const rename = (a, b) => { if (title !== a || under !== b) { [title, under] = [a, b]; if (known) { [a, b].forEach((t, i) => { const q = heads[heads.length - 2 + i]; q.text = t; q.w = wide(t, q.font); q.x0 = q.x - q.w / 2; }); clear(); } } };
 
     // ---------- the work of the agents ----------
     // Lights up the items for which want(item) is true and dims the others. now: at once, without an agent.
     const light = (want, now) => { todo = []; items.forEach(q => { const v = want(q) ? 1 : 0; if (now) { q.on = q.lev = v; } else if (q.on !== v) todo.push(q); }); if (job && !want(job.q) && job.leg < 3) { if (job.leg) { job.leg = 3; tell(null); } else job = null; } order = []; };
     const pick = () => { if (!order.length) order = items.filter(q => q.on); return order.shift(); };
-    const take = q => { if (job) { job.q.by = null; tell(null); } job = { q, k: turn++ % 3, leg: 0, t: 0 }; };
-    const errand = (a, dt) => {                                   // to the item, with it to the place below the cloud, and back again
-      const { q } = job, fast = h.u * 88; a.path = null; const d = job.leg === 0 || job.leg === 3 ? h.steer(a, q.x - (job.leg ? r + 16 : 0), q.y, fast, dt) : h.steer(a, card.x, card.y, fast, dt);
+    const take = (q, stay, quick) => {                            // stay: until the note is closed. quick: the agent that is closest goes
+      if (job) { job.q.by = null; tell(null); } let k = turn++ % 3; if (stay || quick) agents.forEach((a, i) => { if (Math.hypot(a.x - q.x, a.y - q.y) < Math.hypot(agents[k].x - q.x, agents[k].y - q.y)) k = i; }); job = { q, k, leg: 0, t: 0, stay, card: !!card && !stay };
+    };
+    const errand = (a, dt) => {
+      const { q } = job, fast = h.u * 88; a.path = null;
+      if (!job.card) {                                            // to the item, and its title is in the cloud as long as the agent is there
+        const d = h.steer(a, q.x, q.y, fast, dt); if (!job.leg && d < 4) { job.leg = 2; job.t = 0; q.by = job.k; a.ping = 1; } else if (job.leg === 3 || (job.leg === 2 && !job.stay && !over && (job.t += dt) > 6.2)) { q.by = null; job = null; wait = 1.7; } return;
+      }
+      // to the item, with it to the place below the cloud, and back again
+      const d = job.leg === 0 || job.leg === 3 ? h.steer(a, q.x - (job.leg ? r + 16 : 0), q.y, fast, dt) : h.steer(a, card.x, card.y, fast, dt);
       if (job.leg === 0 && d < 7) { job.leg = 1; q.by = job.k; a.ping = 1; }
       else if (job.leg === 1 && d < 3) { job.leg = 2; job.t = 0; a.ping = 1; tell(q); }
       else if (job.leg === 2 && !over && (job.t += dt) > 6.5) { job.leg = 3; tell(null); }
@@ -260,9 +320,9 @@
           if (!best) return h.circle(a, k, dt); taken.add(best); a.path = null; h.steer(a, best.x, best.y, h.u * 88, dt); const n = todo.length; todo = todo.filter(q => { if (Math.hypot(q.x - a.x, q.y - a.y) > p * .75) return true; q.on = 1 - q.on; q.hot = q.on; return false; }); if (todo.length < n) a.ping = 1;
         });
         agents.forEach(a => { if (a.y > low) { a.y = low; a.vy = Math.min(0, a.vy); } });              // there is no more room below that
-        h.trail(dt); if (fetch && !job && !todo.length && !over && (wait -= dt) < 0) { const q = pick(); if (q) take(q); }
+        h.trail(dt); if (fetch && !job && !open && !todo.length && !over && (wait -= dt) < 0) { const q = pick(); if (q) take(q); }
       }
-      const f = 1 - Math.exp(-dt * 10), w = Math.exp(-dt * 3); for (const q of items) { q.lev += (q.on - q.lev) * f; q.hot *= w; }
+      const f = 1 - Math.exp(-dt * 10), w = Math.exp(-dt * 3); for (const q of items) { q.lev += (q.on - q.lev) * f; q.hot *= w; } if (fetch) { read(dt); pull(dt); }
     };
 
     // ---------- picture ----------
@@ -270,25 +330,30 @@
       c.globalAlpha = v; c.beginPath(); if (q.ring) { const w = Math.max(1.5, r1 * .22); c.arc(x, y, r1 - w / 2, 0, 7); c.strokeStyle = ink; c.lineWidth = w; c.stroke(); } else { c.arc(x, y, r1, 0, 7); c.fillStyle = ink; c.fill(); }
     };
     const draw = (a = 1) => {
-      h.body(a); c.globalAlpha = a; c.fillStyle = IDLE; c.beginPath(); for (let j = 0; j < X.length; j++) { c.moveTo(X[j] + g * .105, Y[j]); c.arc(X[j], Y[j], g * .105, 0, 7); } c.fill();
+      h.body(a); c.globalAlpha = a; c.fillStyle = IDLE; c.beginPath(); for (let j = 0; j < X.length; j++) { const v = g * .105 * (1 - hid[j]); if (v < .08) continue; c.moveTo(X[j] + v, Y[j]); c.arc(X[j], Y[j], v, 0, 7); } c.fill();
+      if (line) tie(a);
       for (const q of items) {
-        const v = .34 + .66 * q.lev, mine = q.by !== null; if (mine) { c.globalAlpha = a * .75; c.strokeStyle = INK[q.by]; c.lineWidth = 1.6; c.setLineDash([.1, 5]); c.lineCap = 'round'; c.beginPath(); c.arc(q.x, q.y, r - 1, 0, 7); c.stroke(); c.setLineDash([]); c.lineCap = 'butt'; } else mark(q, q.x, q.y, r * (1 + .16 * q.hot + (q === over ? .16 : 0)), a * v, named && q.lev < .5 ? PALE : WHITE);
+        const v = (.34 + .66 * q.lev) * (q === over || q === open ? 1 : 1 - .42 * dim), mine = q.by !== null && job && job.card; if (mine) { c.globalAlpha = a * .75; c.strokeStyle = INK[q.by]; c.lineWidth = 1.6; c.setLineDash([.1, 5]); c.lineCap = 'round'; c.beginPath(); c.arc(q.x, q.y, r - 1, 0, 7); c.stroke(); c.setLineDash([]); c.lineCap = 'butt'; } else mark(q, q.x, q.y, r * (1 + .16 * q.hot + (q === over && q !== open ? .16 : 0)), a * v, named && q.lev < .5 ? PALE : WHITE);
         if (named) { c.globalAlpha = a; c.font = face(560, size1); c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillStyle = PALE; if (q.lev < .98) c.fillText(q.text, q.x + 14, q.y + size1 * .35); if (q.lev > .02) { c.globalAlpha = a * q.lev; c.fillStyle = WHITE; c.fillText(q.text, q.x + 14, q.y + size1 * .35); } }
       }
-      c.globalAlpha = a; c.textBaseline = 'alphabetic'; for (const q of heads) { c.font = q.font; c.textAlign = q.align; c.fillStyle = q.ink; c.fillText(q.text, q.x, q.y); } c.textAlign = 'left';
+      c.globalAlpha = a; c.textBaseline = 'alphabetic'; heads.forEach((q, i) => { c.globalAlpha = a * (fetch && i > heads.length - 3 ? plain : 1); if (c.globalAlpha < .01) return; c.font = q.font; c.textAlign = q.align; c.fillStyle = q.ink; c.fillText(q.text, q.x, q.y); }); if (told) title1(a); c.textAlign = 'left';
       h.edge(a); h.tails(a); const hold = (q, x, y) => { c.globalAlpha = 1; c.beginPath(); c.arc(x + r + 16, y, r + 2.5, 0, 7); c.fillStyle = h.holds(x, y) ? BODY : BACK; c.fill(); mark(q, x + r + 16, y, r, a, WHITE); }, there = job && job.leg === 2;
-      if (job && job.q.by !== null && !(over && there)) hold(job.q, agents[job.k].x, agents[job.k].y); if (over && fetch) hold(over, card.x, card.y); c.globalAlpha = 1;
+      if (job && job.card && job.q.by !== null && !(over && there)) hold(job.q, agents[job.k].x, agents[job.k].y); if (over && card) hold(over, card.x, card.y); c.globalAlpha = 1;
     };
 
     return {
       size, tick, draw, light, seat: h.seat,
-      find: (x, y) => { let best = null, d = named ? 0 : Math.max(r + 5, 12); for (const q of items) { if (named) { if (x > q.x - 8 && x < q.x + q.w + 18 && Math.abs(y - q.y) < p / 2) best = q; } else { const e = Math.hypot(q.x - x, q.y - y); if (e < d) { d = e; best = q; } } } return best; },
+      find: (x, y) => {
+        let best = null, d = named ? 0 : Math.max(Math.min(r + 5, p * .7), 12); for (const q of items) { if (named) { if (x > q.x - 8 && x < q.x + q.w + 18 && Math.abs(y - q.y) < p / 2) best = q; } else { const e = Math.hypot(q.x - x, q.y - y); if (e < d) { d = e; best = q; } } }
+        if (!best && told && told.a === 1 && told.lines.some(q => x > q.x0 - 8 && x < q.x0 + q.w + 8 && y > q.y - q.high - 4 && y < q.y + 8)) best = told.q; return best;                  // a title stands for its paper
+      },
       // The item under the pointer.
-      point(q) { over = q; }, take, rename, told: () => job && job.leg === 2 ? job.q : null, get card() { return card && { x: card.x + 2 * r + 25, y: card.y, r }; },
-      rest() { todo = []; if (fetch && items.some(q => q.on)) { if (!job) job = { q: pick(), k: 0, leg: 2, t: 0 }; job.leg = 2; job.q.by = job.k; const a = agents[job.k]; a.x = card.x; a.y = card.y; a.tail = []; tell(job.q); } items.forEach(q => { q.lev = q.on; q.hot = 0; }); },
+      point(q) { over = q; if (q && job && !card && !job.stay && job.q !== q) { job.q.by = null; job = null; } if (q && !job) wait = Math.max(wait, 1.4); }, take, rename, link, loose, now, told: () => job && job.leg === 2 ? job.q : null, get lead() { return line ? .16 + line.long / 4000 : 0; }, get card() { return card && { x: card.x + 2 * r + 25, y: card.y, r }; },
+      rest() { todo = []; h.seat(); if (fetch && items.some(q => q.on)) { if (!job) job = { q: pick(), k: 0, leg: 2, t: 0 }; job.leg = 2; job.card = !!card && !job.stay; job.q.by = job.k; const a = agents[job.k], to = job.card ? card : job.q; a.x = to.x; a.y = to.y; a.tail = []; if (job.card) tell(job.q); } items.forEach(q => { q.lev = q.on; q.hot = 0; }); now(); },
       end() { items.forEach(q => { q.by = null; }); },
-      get box() { return h.box; }, get dots() { const m = X.length; return { X: [...X, ...items.map(q => q.x)], Y: [...Y, ...items.map(q => q.y)], m: m + items.length, look: j => { const q = items[j - m]; return q ? [q.on ? WHITE : named ? 'rgba(120,136,160,.34)' : 'rgba(238,243,249,.34)', r, q.ring] : [IDLE, g * .105]; } }; },
-      state: () => ({ named, lit: items.filter(q => q.on).length, todo: todo.length, job: job && { text: job.q.text, k: job.k, leg: job.leg }, items: items.map(q => ({ text: q.text, x: q.x, y: q.y, on: q.on, w: q.w || 0 })), heads: heads.map(q => ({ text: q.text, x: q.x0, y: q.y, w: q.w })), r })
+      get box() { return h.box; }, get dots() { const l = [...X.keys()].filter(j => !aside[j]), m = l.length; return { X: [...l.map(j => X[j]), ...items.map(q => q.x)], Y: [...l.map(j => Y[j]), ...items.map(q => q.y)], m: m + items.length, look: j => { const q = items[j - m]; return q ? [q.on ? WHITE : named ? 'rgba(120,136,160,.34)' : 'rgba(238,243,249,.34)', r, q.ring] : [IDLE, g * .105]; } }; },
+      state: () => ({ named, lit: items.filter(q => q.on).length, todo: todo.length, job: job && { text: job.q.text, k: job.k, leg: job.leg }, items: items.map(q => ({ text: q.text, x: q.x, y: q.y, on: q.on, w: q.w || 0 })), heads: heads.map(q => ({ text: q.text, x: q.x0, y: q.y, w: q.w })), r, p, plain, over: over && over.text, open: open && open.text, line: line && { p: line.p, path: line.path },
+        told: told && { text: told.q.text, title: told.q.title, a: told.a, t: told.t, s: told.s, lines: told.lines.map(l => ({ x: l.x0, y: l.y, w: l.w, high: l.high })), read: told.words.map(w => w.text).join(' ') } })
     };
   };
 

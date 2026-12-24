@@ -9,9 +9,9 @@ description: Papers by Tolga O. Atalay on cloud infrastructure, distributed syst
 <div class="view" data-layer="papers" data-fetch data-title="{{ site.data.publications.size }} publications" data-under="{{ first }} as first author">
   <h1 class="stem" tabindex="-1">Papers</h1>
   <p class="lead">Papers on cloud infrastructure, distributed systems, security and positioning. Citations are on <a href="https://scholar.google.com/citations?user=pFmZryQAAAAJ">Google Scholar</a>.</p>
-  <p class="say">Every large dot in the cloud is a paper. The agents take turns to fetch one. <span class="fine">Click a dot to go to its entry in the list.</span><span class="coarse">Tap a dot, and an agent gets that paper for you.</span></p>
+  <p class="say">Every large dot in the cloud is a paper. <span class="fine">Point to one to see its title. A click on a white dot opens a short animation, and a ring goes to its entry in the list.</span><span class="coarse">Tap a white dot for a short animation, or a ring for its title.</span></p>
   <p class="key marks"><span><i class="ring full"></i>First author</span><span><i class="ring"></i>Coauthor</span></p>
-  <p class="sr">Next to the text is a large cloud with a dot for every paper, sorted by year. The same papers are in the list below.</p>
+  <p class="sr">Next to the text is a large cloud with a dot for every paper, sorted by year. The same papers are in the list below, and the ones with an animation have a button for it.</p>
 </div>
 <ul class="row topics" aria-label="Topic">
   {%- assign topics = "cloud:Cloud,systems:Distributed systems,security:Security,performance:Performance,learning:Learning,positioning:Positioning" | split: "," %}
@@ -31,9 +31,9 @@ description: Papers by Tolga O. Atalay on cloud infrastructure, distributed syst
     <h2 id="y{{ y.name }}">{{ y.name }}</h2>
     <ul>
       {%- for p in y.items %}
-      {%- comment %} The papers of the home page are fetched first. {% endcomment -%}
+      {%- comment %} The titles of the papers of the home page come up first. {% endcomment -%}
       {%- assign rank = 50 -%}{%- if p.authors[0] == site.author -%}{%- assign rank = 20 -%}{%- endif -%}{%- for w in site.data.wall -%}{%- if w.id == p.id -%}{%- assign rank = forloop.index -%}{%- endif -%}{%- endfor %}
-      <li class="pub" id="{{ p.id | default: p.title | slugify | truncate: 48, '' }}" data-t="{{ p.topics | join: ' ' }}" data-name="{{ p.short }}" data-sub="{% include venue.html p=p %} {{ p.year }}"{% if p.award %} data-won="{{ p.award }}"{% endif %} data-title="{{ p.title | escape }}" data-rank="{{ rank }}"{% unless p.authors[0] == site.author %} data-ring{% endunless %}>{% include paper.html p=p %}</li>
+      <li class="pub" id="{{ p.id | default: p.title | slugify | truncate: 48, '' }}" data-t="{{ p.topics | join: ' ' }}" data-name="{{ p.short }}" data-sub="{% include venue.html p=p %} {{ p.year }}"{% if p.award %} data-won="{{ p.award }}"{% endif %} data-title="{{ p.title | escape }}"{% if p.line %} data-line="{{ p.line | escape }}"{% endif %} data-rank="{{ rank }}"{% unless p.authors[0] == site.author %} data-ring{% endunless %}>{% include paper.html p=p %}</li>
       {%- endfor %}
     </ul>
   </section>

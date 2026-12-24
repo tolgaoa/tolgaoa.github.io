@@ -96,7 +96,7 @@ body:has(>.sky):has(>.strip:not(.down)) .view[data-layer=home] img{z-index:61}
 .say,.key{width:var(--side);font-size:calc(14.5px*var(--u));line-height:1.45}
 .view>:is(.say,.key){margin-top:auto}
 .view>.say+.key{margin-top:14px}
-/* the paper an agent has brought */
+/* the paper an agent has brought, on narrow screens */
 .card{position:absolute;z-index:2;right:var(--m);margin-top:-.78em;font-size:calc(15px*var(--u));line-height:1.42;color:var(--soft);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
 .card.on{opacity:1;visibility:visible}
 .card b{margin-right:7px;font-size:calc(17px*var(--u));letter-spacing:-.01em}
@@ -104,6 +104,30 @@ body:has(>.sky):has(>.strip:not(.down)) .view[data-layer=home] img{z-index:61}
 .card em{display:block;margin-top:2px;font-style:normal;text-wrap:pretty}
 .card:hover em{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
 .gone .card{opacity:0;transition-duration:.08s}
+/* The note: what a paper is about, as a small animation. A line ties it to the dot of the paper (see cloud.js), and the frame grows from the end of the line.
+   --x and --y: the end of the line, --late: when it gets there, --push: how much room the note needs under the cloud on narrow screens */
+.paper{position:absolute;z-index:3;left:var(--m);top:0;width:clamp(330px,27cqw,calc(470px*var(--u)));padding:13px 15px;border:1.4px solid #b4c0d0;border-radius:9px;background:#0a0f18;font-size:calc(14.5px*var(--u));line-height:1.45;transition:opacity .15s;animation:unfold .4s cubic-bezier(.3,0,.15,1) var(--late,0s) backwards}
+.paper .of{padding-right:30px;color:var(--dim)}
+.paper .of b{margin-right:7px;font-size:calc(17px*var(--u));letter-spacing:-.01em}
+.paper .whole{display:none}
+.paper canvas{width:100%;aspect-ratio:2/1;margin:9px 0 8px}
+.paper .tells{color:#d5deea}
+.paper .links{margin-top:5px}
+.paper .links a{display:inline-block;padding:2px 0}
+.paper .shut{position:absolute;top:7px;right:7px;width:32px;height:32px;padding:10px;border:0;background:none;color:var(--soft)}
+.paper .shut:hover{color:var(--text)}
+.shut svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+.paper.going{opacity:0;pointer-events:none}
+.paper.swap,.paper.still{animation:none}
+.paper.swap>*{animation:come .25s backwards}
+.paper.inline{position:static;width:min(100%,430px);margin-top:13px}
+.paper.inline:not(.still){animation:come .25s backwards}
+.play{margin:-2px 0;padding:2px 0;border:0;background:none;color:var(--text);text-decoration:underline;text-decoration-color:rgba(176,188,204,.5);text-decoration-thickness:1px;text-underline-offset:.22em}
+.play:hover{text-decoration-color:var(--text)}
+.view[data-room]:not([data-room="0"]) :is(.say,.key),.view[data-room="2"] .lead{opacity:0;visibility:hidden}
+@keyframes unfold{0%{clip-path:inset(var(--y) 0 calc(100% - var(--y)) calc(100% - 1.4px))}42%{clip-path:inset(0 0 0 calc(100% - 1.4px))}to{clip-path:inset(0)}}
+@keyframes unroll{0%{clip-path:inset(0 calc(100% - var(--x)) calc(100% - 1.4px) var(--x))}42%{clip-path:inset(0 0 calc(100% - 1.4px))}to{clip-path:inset(0)}}
+@keyframes come{from{opacity:0}}
 .trio{white-space:nowrap}
 .trio i{display:inline-block;width:.6em;height:.6em;margin:0 .09em;border-radius:50%;background:var(--k)}
 .marks span{position:relative;display:block;padding-left:20px}
@@ -387,6 +411,11 @@ footer .motion{justify-self:start;padding:3px 0}
   .notes .key{display:flex;flex-wrap:wrap;gap:3px 18px;margin-top:12px}
   .notes .key :is(small,em){flex:0 0 100%;margin:0}
   .row{grid-template-columns:repeat(3,minmax(0,1fr));gap:26px var(--gap);min-height:0;padding-top:44px}
+  /* the note is below the cloud, and the text makes room for it */
+  .view[data-layer=papers]{padding-top:calc(var(--high) + 14px + var(--push,0px));transition:padding-top .3s cubic-bezier(.3,0,.15,1)}
+  .paper:not(.inline){display:grid;grid-template-columns:1.12fr 1fr;grid-template-rows:auto auto 1fr;gap:0 24px;right:var(--m);width:auto;max-width:860px;padding:15px 18px;animation-name:unroll}
+  .paper:not(.inline) canvas{grid-row:1/4;margin:0}
+  .paper:not(.inline) .of{margin:2px 0 7px}
   .row ol{display:contents}
   .part>.text{grid-column:3/7}
   .story p{grid-column:1/-1}
@@ -423,7 +452,7 @@ footer .motion{justify-self:start;padding:3px 0}
 @media (max-width:699px){
   :root{--f:clamp(29px,8.4cqw,44px);--sky:62px;--high:calc(var(--sky) + 84cqw)}
   [data-on=sites]{--high:calc(var(--sky) + 80cqw)}
-  [data-on=papers]{--high:calc(var(--sky) + 98cqw)}
+  [data-on=papers]{--high:calc(var(--sky) + 98cqw);--card:1}
   [data-on=service]{--high:calc(var(--sky) + 73cqw)}
   [data-on=life]{--high:calc(var(--sky) + 69cqw)}
   body{font-size:16.5px}
@@ -441,6 +470,12 @@ footer .motion{justify-self:start;padding:3px 0}
   .view[data-layer=home] img{top:76px}
   .view[data-layer=home] h1{position:absolute;left:calc(var(--m) + var(--pic) + var(--by));top:calc(77px - .19*var(--f))}
   .view[data-layer=home] .who{top:calc(83px + .84*var(--f));font-size:15px;line-height:1.4}
+  .view[data-layer=papers]{padding-top:calc(var(--high) + 8px + var(--push,0px))}
+  .paper:not(.inline){display:block;padding:13px 14px}
+  .paper:not(.inline) canvas{margin:9px 0 8px}
+  .paper:not(.inline) .of{margin:0}
+  .paper .whole{display:block;margin-top:3px;color:var(--text);line-height:1.38}
+  .paper{font-size:15px}
   .card{font-size:14px;line-height:1.38}
   .card b{font-size:16px}
   .card em{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:3}
@@ -534,6 +569,12 @@ footer .motion{justify-self:start;padding:3px 0}
   footer{font-size:15px}
   footer p,.motion{margin-top:10px}
 }
+/* wide phones held upright: the cloud has room for the titles */
+@media (min-width:560px) and (max-width:699px){
+  [data-on=papers]{--high:calc(var(--sky) + 74cqw);--card:0}
+  .paper:not(.inline) .whole{display:none}
+  .paper:not(.inline) canvas{display:block;max-width:470px;margin:9px auto 8px}
+}
 @media (max-width:359px){
   .site,.site:nth-of-type(n+4){flex-direction:column-reverse;align-items:flex-start;gap:5px;padding:7px 0}
 }
@@ -543,8 +584,8 @@ footer .motion{justify-self:start;padding:3px 0}
 @media print{
   :root{color-scheme:light;--bg:#fff;--text:#000;--soft:#222;--dim:#555;--ring:#777;--line:#ccc;--a:#1f66c9;--f:34pt;--m:0px}
   body{font-size:10.5pt}
-  .skip,.strip,.stage,.sky,.next,.motion,.find,.stops,.topics,.jump,.view .key,.view .say,.notes,.fig[data-fig]{display:none!important}
-  .view{display:block;height:auto;padding:0}
+  .skip,.strip,.stage,.sky,.next,.motion,.find,.stops,.topics,.jump,.view .key,.view .say,.notes,.fig[data-fig],.paper,.play{display:none!important}
+  .view,.view[data-layer]{display:block;height:auto;padding:0}
   .view[data-layer] :is(h1,.lead,.who,img){position:static;width:auto;min-height:0;margin:0 0 14pt}
   .view .lead,.large,.story p{font-size:13pt;color:#000}
   .part,.year{display:block;padding-top:26pt}

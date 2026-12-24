@@ -350,28 +350,73 @@
   const HOMEWARD = [-24, 54], LIKE = { Oregon: 1, Seattle: 1, 'Los Angeles': 1, Denver: 3, Chicago: 2, Atlanta: 1, 'N. Virginia': 5, 'New York': 0, Toronto: 6, Montreal: 0, London: 1, Berlin: 0, Frankfurt: 5, Seoul: 1, Tokyo: 0, Perth: 1, Sydney: 0 };
 
   // Papers and Service. Every entry of the list is a dot in the large cloud.
-  // Papers: the agents take turns to bring one, and its title appears below the cloud. Service: they light up one year after the other.
+  // Papers: the title of the paper under the pointer comes up in the cloud, and the agents show one after the other. Small clouds have no room for a title, so it is below the cloud there.
+  // A click on a paper with an animation (see papers.js) opens a note next to the cloud, or below it on narrow screens, and a line ties it to the dot. Service: they light up one year after the other.
   const card = document.createElement('a'); card.className = 'card'; card.tabIndex = -1; stage.append(card);
+  const wide1 = matchMedia('(min-width:1180px)');                              // the text is next to the cloud, as in site.css
   layers.papers = layers.service = layers.empty = view => {
     const fetch = view.dataset.fetch !== undefined, years = $$('[data-year]'), groups = fetch ? years.map(e => ({ text: e.dataset.year })).reverse() : (view.dataset.groups || '').split(',').filter(Boolean).map(q => { const [text, short] = q.split(':'); return { text, short: short || text }; });
-    const items = $$('[data-name]').map(e => { const y = years.indexOf(e.closest('[data-year]')); return { e, text: e.dataset.name, sub: e.dataset.sub, won: e.dataset.won, title: e.dataset.title, ring: e.dataset.ring !== undefined, rank: +(e.dataset.rank || 99), year: y, group: fetch ? years.length - 1 - y : +e.dataset.group }; }).sort((p, q) => p.rank - q.rank);
-    let shown = null, pointed = null, year = 0, rest = 0, held = false;
-    const tell = q => { shown = q; if (q) { card.href = '#' + q.e.id; card.innerHTML = '<b></b> <span></span><em></em>'; card.children[0].textContent = q.text; card.children[1].textContent = q.sub + (q.won && W >= 700 ? ', ' + q.won + ' award' : ''); card.children[2].textContent = q.title; } card.classList.toggle('on', !!q); };
+    const items = $$('[data-name]').map(e => { const y = years.indexOf(e.closest('[data-year]')); return { e, text: e.dataset.name, sub: e.dataset.sub, won: e.dataset.won, title: e.dataset.title, line: e.dataset.line, film: !!Site.papers && Site.papers.has(e.id), ring: e.dataset.ring !== undefined, rank: +(e.dataset.rank || 99), year: y, group: fetch ? years.length - 1 - y : +e.dataset.group }; }).sort((p, q) => p.rank - q.rank);
+    let shown = null, pointed = null, year = 0, rest = 0, held = false, below = false, note = null;
+    const tell = q => { shown = q; if (q) { card.href = '#' + q.e.id; card.innerHTML = '<b></b> <span></span><em></em>'; card.children[0].textContent = q.text; card.children[1].textContent = q.sub; card.children[2].textContent = q.title; } card.classList.toggle('on', !!q); };
     const air = Site.cloud.shelf(c, agents, items, groups, { fetch, title: view.dataset.title, under: view.dataset.under, tell: q => { if (!pointed) tell(q); } });
+    const show2 = () => { if (Site.still()) { air.now(); draw(0); } else stirUp(); };
     const set = (y, now) => { year = y; rest = 0; years.forEach((e, i) => e.classList.toggle('on', i === y)); air.light(q => q.year === y, now); if (now) refresh(); else stirUp(); };
-    const point = q => { if (q === pointed) return; pointed = q; air.point(q); if (fetch) tell(q || air.told()); if (Site.still()) draw(0); else stirUp(); }, listen = [], hear = (el, type, f) => { el.addEventListener(type, f); listen.push(() => el.removeEventListener(type, f)); };
+    const point = q => { if (q === pointed) return; pointed = q; air.point(q); if (below) tell(q || air.told()); show2(); }, listen = [], hear = (el, type, f) => { el.addEventListener(type, f); listen.push(() => el.removeEventListener(type, f)); };
     if (!fetch) years.forEach((e, i) => { hear(e, 'pointerenter', ev => { if (ev.pointerType === 'touch') return; held = true; set(i, Site.still()); }); hear(e, 'pointerleave', () => { held = false; }); }); else { hear(card, 'pointerenter', () => { held = true; if (shown) air.point(shown); }); hear(card, 'pointerleave', () => { held = false; air.point(null); }); }
     const jump1 = q => { const id = q.e.id; if (location.hash === '#' + id) q.e.scrollIntoView({ behavior: Site.still() ? 'instant' : 'smooth', block: 'center' }); else location.hash = id; };
+
+    // ---------- the note ----------
+    const make = (tag, name, text) => { const e = document.createElement(tag); if (name) e.className = name; if (text) e.textContent = text; return e; };
+    const shut = now => {
+      if (!note) return; const { e, film, button } = note; note = null; film.stop(); if (button) button.setAttribute('aria-expanded', 'false'); else { air.loose(now || Site.still()); delete view.dataset.room; view.style.removeProperty('--push'); }
+      if (now || Site.still()) e.remove(); else { e.classList.add('going'); setTimeout(() => e.remove(), 170); } show2();
+    };
+    // Next to the cloud there is room for the note under the text. If it is short, first the words at the foot go, and then the text.
+    const put = () => {
+      const { e, q } = note, f = canvas.getBoundingClientRect(), v = view.getBoundingClientRect(), high = e.offsetHeight, find = sel => $$(sel, view)[0].getBoundingClientRect(), cloud = air.box; let y, to;
+      if (wide1.matches) {
+        const from = find('.lead').bottom + 18, free = find('.say').top - 22 - high, last = f.bottom - 12 - high, room = free >= from ? 0 : last >= from ? 1 : 2; view.dataset.room = room; view.style.removeProperty('--push');
+        y = room === 2 ? Math.max(find('h1').bottom + 14, last) : room ? Math.max(from, last - 26) : free; to = { x: (v.left + e.offsetLeft + e.offsetWidth - f.left) / Z, y0: (y - f.top) / Z + 16, y1: (y + high - f.top) / Z - 16 };
+      } else { y = f.top + (cloud.y + cloud.h + (free ? 31 : 42)) * Z; delete view.dataset.room; view.style.setProperty('--push', Math.max(0, y + high + 26 - f.bottom) + 'px'); to = { y: (y - f.top) / Z }; }
+      e.style.top = y - v.top + 'px'; const [p, r] = air.link(q, to); e.style.setProperty('--x', f.left + p * Z - v.left - e.offsetLeft + 'px'); e.style.setProperty('--y', f.top + r * Z - y + 'px'); e.style.setProperty('--late', Math.max(0, air.lead - .05) + 's');
+    };
+    // button: it was opened in the list, and is there below the paper.
+    const open1 = (q, button) => {
+      const same = note && note.q === q && !!note.button === !!button, old = note; if (old) shut(!same); if (same) return;
+      const e = make('section', 'paper'), film = make('canvas'), line = make('p', 'tells', q.line); film.setAttribute('aria-hidden', 'true'); e.setAttribute('aria-label', q.text); if (Site.still()) e.classList.add('still');
+      if (!button) {
+        const head = make('p', 'of'), name = make('p', 'whole', q.title), close = make('button', 'shut'), links = $$('.links', q.e)[0].cloneNode(true), entry = make('a', '', 'In the list'); entry.href = '#' + q.e.id; links.querySelectorAll('button').forEach(b => b.remove()); links.append(entry);
+        head.append(make('b', '', q.text), ' ', make('span', '', q.sub)); close.type = 'button'; close.setAttribute('aria-label', 'Close'); close.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1 11 11M11 1 1 11"/></svg>'; close.addEventListener('click', () => shut()); entry.addEventListener('click', () => shut(true));
+        e.append(close, head, name, film, line, links); view.append(e); if (old && !old.button && !Site.still()) e.classList.add('swap');
+      } else { e.classList.add('inline'); e.append(film, line); button.parentNode.after(e); button.setAttribute('aria-expanded', 'true'); }
+      note = { q, e, button, film: Site.papers.film(film, q.e.id) }; if (button) return; put(); air.take(q, true); if (Site.still()) { air.rest(); } show2();
+      if (!wide1.matches) { const r = e.getBoundingClientRect(), far = Math.min(r.bottom - innerHeight + 14, r.top - 78); if (far > 0) scrollBy({ top: far, behavior: Site.still() ? 'instant' : 'smooth' }); }
+    };
+    if (fetch) {
+      items.forEach(q => { if (!q.film) return; const b = make('button', 'play', 'Animation'); b.type = 'button'; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-label', 'Animation, ' + q.text); $$('.links', q.e)[0].append(' ', b); hear(b, 'click', () => open1(q, b)); });
+      hear(document, 'keydown', e => { if (e.key !== 'Escape' || !note) return; const { button } = note; shut(); if (button) button.focus(); });
+    }
+
     if (!fetch && years.length) set(0, true);
     return {
-      air, names: () => [], state: () => ({ ...air.state(), year, card: shown && shown.text }),
-      settle: () => { const had = agents.every(a => a.path !== undefined); air.size(place(), W < 700); if (!had || Site.still()) air.seat(); if (Site.still()) air.rest(); const q = air.card; if (q) { card.style.left = q.x * Z + 'px'; card.style.top = q.y * Z + 'px'; } },
+      air, names: () => [], state: () => ({ ...air.state(), year, card: below && shown && shown.text, note: note && { text: note.q.text, inline: !!note.button, t: note.film.now } }),
+      settle: () => {
+        const had = agents.every(a => a.path !== undefined), room = place(), was = below; below = fetch && getComputedStyle(stage).getPropertyValue('--card').trim() === '1'; if (was && !below) tell(null);
+        // The cloud leaves the column of the text free, so that the note can be there.
+        if (fetch && wide1.matches) { const f = canvas.getBoundingClientRect(), [p, q] = ['.lead', '.key'].map(sel => $$(sel, view)[0].getBoundingClientRect()); room.texts = [...room.texts, { x: (p.left - f.left) / Z, y: (p.bottom - f.top) / Z, w: Math.max(330, Math.min(470 * Z, innerWidth * .27)) / Z, h: (q.bottom - p.bottom) / Z }]; }
+        air.size(room, W < 700, below); if (!had || Site.still()) air.seat(); if (Site.still()) air.rest(); const q = air.card; if (q) { card.style.left = q.x * Z + 'px'; card.style.top = q.y * Z + 'px'; } if (note && !note.button) put();
+      },
       tick: dt => { air.tick(dt, away); return true; }, each: dt => { if (!fetch && years.length > 1 && !away && !held && (rest += dt) > 6.5) set((year + 1) % years.length); },
       point: (x, y) => { const q = x === null ? null : air.find(x, y); if (fetch) point(q); return !!q && fetch; },
-      press: (x, y, touch) => { const q = air.find(x, y); if (!q || !fetch) return; if (!touch) return jump1(q); if (Site.still()) { point(q); return; } air.take(q); stirUp(); },
+      // A white dot opens its note, and a ring goes to the list. With a finger a ring shows its title first.
+      press: (x, y, touch) => {
+        const q = air.find(x, y); if (!fetch) return; if (!q) { shut(); if (touch) point(null); return; } if (q.film) { if (touch) point(null); return open1(q); } if (!touch || (pointed === q && !below)) return jump1(q);
+        shut(); if (Site.still() || !below) point(q); else { air.take(q, false, true); tell(q); stirUp(); }                                // the title is there at once, and an agent brings the dot
+      },
       // The list was filtered.
-      update: () => { if (!fetch) return; const left = items.filter(q => !q.e.closest('[hidden]')), all = left.length === items.length, topic = $$('.topics [aria-pressed=true] b')[0]; air.rename(all ? view.dataset.title : left.length + (left.length === 1 ? ' paper' : ' papers'), all ? view.dataset.under : topic ? 'on ' + topic.textContent.toLowerCase() : 'found'); air.light(q => left.includes(q), Site.still()); if (Site.still()) { air.rest(); draw(0); } else stirUp(); },
-      end: () => { listen.forEach(f => f()); air.end(); card.classList.remove('on'); }
+      update: () => { if (!fetch) return; const left = items.filter(q => !q.e.closest('[hidden]')), all = left.length === items.length, topic = $$('.topics [aria-pressed=true] b')[0]; if (note && !left.includes(note.q)) shut(); air.rename(all ? view.dataset.title : left.length + (left.length === 1 ? ' paper' : ' papers'), all ? view.dataset.under : topic ? 'on ' + topic.textContent.toLowerCase() : 'found'); air.light(q => left.includes(q), Site.still()); if (Site.still()) { air.rest(); draw(0); } else stirUp(); },
+      end: () => { shut(true); listen.forEach(f => f()); air.end(); card.classList.remove('on'); }
     };
   };
 
@@ -524,7 +569,7 @@
 
     // Texts and pictures of the new page that the cloud still covers on its way come as soon as it has passed.
     const covers = (b, r) => { const u = b.w / 94, x = b.x - b.w / 2, y = b.y - 31 * u; for (let i = 0; i < 45; i++) if (Site.cloud.inside((r.left + r.width * (i % 9) / 8 - x) / u, (r.top + r.height * (i / 9 | 0) / 4 - y) / u, -8 / u)) return true; return false; };
-    const veil = () => { veiled = shift && !shift.fresh ? $$('.view>:not(.sr,.card,script),.notes>*,.stops ol').map(e => ({ e, r: e.getBoundingClientRect() })).filter(q => q.r.width && covers(shift.a, q.r) && !covers(shift.b, q.r)) : []; veiled.forEach(q => q.e.classList.add('held')); };
+    const veil = () => { veiled = shift && !shift.fresh ? $$('.view>:not(.sr,.card,.paper,script),.notes>*,.stops ol').map(e => ({ e, r: e.getBoundingClientRect() })).filter(q => q.r.width && covers(shift.a, q.r) && !covers(shift.b, q.r)) : []; veiled.forEach(q => q.e.classList.add('held')); };
     const unveil = b => { veiled = veiled.filter(q => (b && covers(b, q.r)) || q.e.classList.remove('held')); };
 
     const fade = v => { skies[0].style.opacity = v; };
@@ -592,15 +637,16 @@
     if (!layer) return;
     if (drag && e.pointerId === drag.id) { const dx = e.clientX - drag.x; drag.moved += Math.abs(dx); cam = [turned(cam[0] - dx / s), cam[1]]; drag.v = drag.v * .6 + dx / s / Math.max(.004, (e.timeStamp - drag.t) / 1000) * .4; drag.x = e.clientX; drag.t = e.timeStamp; if (Site.still()) draw(0); else stirUp(); return; }
     if (e.pointerType === 'touch') return; const hit = inside(e), [x, y] = spot(e);
-    if (layer.point) canvas.style.cursor = layer.point(hit && e.target !== card ? x : null, y) ? 'pointer' : ''; else if (layer.over) { canvas.style.cursor = hit && layer.over(x, y) ? 'crosshair' : ''; if (layer.hit) show1(hit ? layer.hit(x, y) : null); }
+    if (layer.point) canvas.style.cursor = layer.point(hit && e.target !== card && !(e.target.closest && e.target.closest('.paper')) ? x : null, y) ? 'pointer' : ''; else if (layer.over) { canvas.style.cursor = hit && layer.over(x, y) ? 'crosshair' : ''; if (layer.hit) show1(hit ? layer.hit(x, y) : null); }
   }, { passive: true });
   document.documentElement.addEventListener('pointerleave', () => { show1(null); if (layer && layer.point) layer.point(null); });
   canvas.addEventListener('pointerdown', e => { if (free && layer && !layer.air) { drag = { id: e.pointerId, x: e.clientX, t: e.timeStamp, v: 0, moved: 0 }; } });
   const drop = e => { if (!drag || e.pointerId !== drag.id) return; if (drag.moved > 6) { manual = 12; glide = Math.max(-160, Math.min(160, drag.v)); } if (drag.moved > 6) slid = e.timeStamp; drag = null; stirUp(); };
   addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
+  let hand = ''; addEventListener('pointerdown', e => { hand = e.pointerType; }, { passive: true });      // not every browser says it with the click
   canvas.addEventListener('click', e => {
     if (!layer || e.timeStamp - slid < 80) return; const [x, y] = spot(e);
-    if (layer.press) layer.press(x, y, e.pointerType === 'touch'); else if (layer.put) { show1(null); layer.put(x, y); }
+    if (layer.press) layer.press(x, y, (e.pointerType || hand) === 'touch'); else if (layer.put) { show1(null); layer.put(x, y); }
   });
 
   // ---------- start ----------

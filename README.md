@@ -21,6 +21,7 @@ Every page has a large cloud with something else in it: servers on the home page
 | Colors and layout | `assets/site.css` |
 | Page changes, paper filter | `assets/site.js` |
 | The cloud: its shape, the servers, users and requests, the papers | `assets/cloud.js` |
+| The small animations of the papers, one drawing per `id` | `assets/papers.js` |
 | The map in the cloud, and the way from tab to tab | `assets/map.js` |
 | The interactive figures | `assets/figures.js` |
 | The traffic figure | `_includes/traffic.html` |
@@ -30,7 +31,7 @@ To add a paper, put a new entry at the top of its year in `_data/publications.ym
 
 ```yaml
 - title: "Paper title"
-  short: Name in the list and under the cloud
+  short: Name in the list
   authors: [First Author, Second Author]
   venue: "IEEE INFOCOM"
   city: Tokyo             # conferences only
@@ -40,7 +41,7 @@ To add a paper, put a new entry at the top of its year in `_data/publications.ym
   doi: 10.1109/...
 ```
 
-Optional fields: `detail` (volume, pages), `award`, `arxiv`, `open`, `pdf`, `code`, and `id` for papers mentioned on the home and research pages.
+Optional fields: `detail` (volume, pages), `award`, `arxiv`, `open`, `pdf`, `code`, and `id` for papers mentioned on the home and research pages. A paper with a small animation also needs an `id` and a `line`, the sentence under the animation.
 
 ## Preview on your own machine
 
